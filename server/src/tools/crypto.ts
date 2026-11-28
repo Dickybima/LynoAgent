@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { detectAddresses, formatReport, lookupToken } from "../crypto/token.js";
 import { elysiumSignals } from "../crypto/signals.js";
+import { rwaOverview } from "../crypto/rwa.js";
 import { fail, safe, text } from "../util.js";
 
 export function registerCryptoTools(server: McpServer) {
@@ -63,6 +64,42 @@ export function registerCryptoTools(server: McpServer) {
         lines.push(`   CA: ${t.address}`);
       });
       lines.push("", "Full scans: https://www.lynoagent.com/agent?ca=<address> · Live board: https://www.lynoagent.com/signals");
+      return text(lines.join("\n"));
+    }),
+  );
+
+  server.registerTool(
+    "elysium_rwa",
+    {
+      title: "Elysium stablecoins & RWAs",
+      description:
+        "Stablecoins and real-world assets (RWA) on Elysium: a live peg monitor (USDC vs $1, WHYPE and kHYPE vs HYPE), " +
+        "Lyno's list of verified Elysium assets and how each is verified, copycats spotted among recent launchpad tokens " +
+        "(tokens borrowing stablecoin/RWA/major names or lookalike letters) and the tokenized RWAs Lyno is watching for. " +
+        "Use it for questions like 'is USDC on Elysium holding its peg?' or 'is this USDC real?'.",
+      inputSchema: { format: z.enum(["text", "json"]).default("text") },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    safe(async ({ format }) => {
+      const d = await rwaOverview();
+      if (format === "json") return text(JSON.stringify(d, null, 2));
+      const pct = (n?: number) => (n === undefined ? "—" : `${n > 0 ? "+" : ""}${n.toFixed(2)}%`);
+      const lines = [`Elysium stablecoins & RWAs${d.hypeUsd ? ` — HYPE reference $${d.hypeUsd.toFixed(2)}` : ""}`, "", "Peg monitor:"];
+      for (const r of d.pegs) {
+        const val = r.ratio === undefined ? "no price" : r.peg === "USD" ? `$${r.ratio.toFixed(4)}` : `${r.ratio.toFixed(4)} HYPE`;
+        lines.push(`- ${r.symbol}: ${val} (${pct(r.deviationPct)} vs 1 ${r.peg}) — ${r.status.toUpperCase()} · ${r.address}`);
+      }
+      lines.push("", "Verified Elysium assets:");
+      for (const a of d.registry) lines.push(`- ${a.symbol} (${a.name}, ${a.kind}) — ${a.verifiedBy} · ${a.address}`);
+      lines.push(
+        "",
+        d.liveRwas.length
+          ? `Tokenized RWAs live: ${d.liveRwas.map((a) => a.symbol).join(", ")}`
+          : `Tokenized RWAs live on Elysium: none yet. Watching for: ${d.watchlist.map((w) => `${w.symbol} (${w.issuer})`).join(", ")}. Any token using these names today is not the real asset.`,
+      );
+      lines.push("", d.copycats.length ? `Copycats spotted in recent launches (${d.copycats.length}):` : "No copycats spotted in recent launches.");
+      for (const c of d.copycats.slice(0, 15)) lines.push(`- $${c.symbol} "${c.name}" — copies ${c.copies} · ${c.address}`);
+      lines.push("", "Full board: https://www.lynoagent.com/rwa · Not financial advice.");
       return text(lines.join("\n"));
     }),
   );

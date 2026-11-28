@@ -505,3 +505,51 @@ footer { display: flex; align-items: center; justify-content: center; gap: 10px;
 .sg-explain h3 { margin: 0 0 6px; font-size: 1rem; }
 .sg-explain p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 #how-signals { margin-top: 36px; }
+
+/* RWA & Stables */
+.rwa .fd-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rwa-meta { font: 0.78rem var(--mono); color: var(--muted); }
+.rwa .h2-small { margin-top: 30px; }
+.rwa .fd-top .h2-small { margin-top: 0; }
+.rwa-lead { margin: -6px 0 14px; font-size: 0.92rem; }
+.peg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.peg-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+.peg-card.depeg { border-color: rgba(255, 77, 109, 0.55); box-shadow: 0 0 22px rgba(255, 77, 109, 0.15); }
+.peg-card.watch { border-color: rgba(255, 201, 77, 0.45); }
+.peg-top { display: flex; align-items: center; justify-content: space-between; }
+.peg-top b { font: 700 1rem var(--mono); letter-spacing: 0.06em; }
+.peg-st { font: 700 0.64rem var(--mono); letter-spacing: 0.1em; padding: 4px 8px; border-radius: 6px; color: var(--muted); border: 1px solid var(--line); }
+.peg-st.on-peg { color: #00170f; background: var(--green); border-color: transparent; }
+.peg-st.watch { color: #1d1500; background: #ffc94d; border-color: transparent; }
+.peg-st.depeg { color: #fff; background: #ff4d6d; border-color: transparent; }
+.peg-val { font: 700 1.7rem var(--mono); color: var(--text); }
+.peg-sub { font: 0.76rem var(--mono); color: var(--muted); }
+.peg-gauge { position: relative; height: 8px; border-radius: 4px; margin: 6px 0 2px; background: linear-gradient(90deg, #ff4d6d, #ffc94d 30%, var(--green) 45%, var(--green) 55%, #ffc94d 70%, #ff4d6d); opacity: 0.85; }
+.peg-gauge span { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(255, 255, 255, 0.5); }
+.peg-gauge i { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); background: #fff; box-shadow: 0 0 10px var(--cyan); border: 2px solid var(--bg); }
+.peg-gauge.lst { background: linear-gradient(90deg, #ff4d6d, #ffc94d 40%, var(--green) 50%, var(--green) 85%, #ffc94d); }
+.peg-note { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+.reg-list, .copy-list, .rwa-live { display: grid; gap: 10px; }
+.reg-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr) auto auto; align-items: center; gap: 12px 18px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.reg-row.is-copy { border-color: rgba(255, 77, 109, 0.35); }
+.reg-id { display: flex; flex-direction: column; min-width: 0; }
+.reg-id b { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reg-id span { font: 0.74rem var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reg-how { font-size: 0.86rem; color: var(--muted); min-width: 0; }
+.reg-ok, .reg-bad { font: 700 0.62rem var(--mono); letter-spacing: 0.1em; padding: 3px 7px; border-radius: 5px; margin-right: 6px; }
+.reg-ok { color: #00170f; background: var(--green); }
+.reg-bad { color: #fff; background: #ff4d6d; }
+.reg-ca { color: var(--cyan); font-size: 0.8rem; }
+.reg-row .fd-actions { margin: 0; flex-wrap: nowrap; }
+.rwa-empty { padding: 18px; border: 1px dashed var(--line); border-radius: 12px; background: rgba(0, 0, 0, 0.3); }
+.rwa-empty p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+.rwa-empty p b { color: var(--text); }
+.watch { display: flex; flex-wrap: wrap; gap: 8px; }
+.watch span { font: 0.74rem var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.watch b { color: var(--cyan); }
+#red-flags { margin-top: 40px; }
+@media (max-width: 760px) {
+  .reg-row { grid-template-columns: 1fr auto; padding: 14px; }
+  .reg-how { grid-column: 1 / -1; grid-row: 2; }
+  .reg-row .fd-actions { grid-column: 1 / -1; }
+}

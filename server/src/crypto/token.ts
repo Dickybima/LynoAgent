@@ -5,6 +5,7 @@
  */
 
 import { ELYSIUM, lookupElysium, type ElysiumReport } from "./elysium.js";
+import { BRIDGE_FACTORY, pegStatus, registryByAddress, usesProtectedName, type RegistryAsset } from "./rwa.js";
 
 const UA = { "user-agent": "LynoAgent/1.0 (+https://www.lynoagent.com)", accept: "application/json" };
 
@@ -131,6 +132,10 @@ export interface TokenReport {
     lpLockedPercent?: number; rugcheckScore?: number; cexListed?: string[];
     ownerStatus?: string;
   };
+  /** On Lyno's list of verified Elysium assets (USDC, WHYPE, kHYPE, KNTQ…) */
+  verifiedAsset?: Pick<RegistryAsset, "symbol" | "name" | "kind" | "peg" | "verifiedBy" | "note">;
+  /** Deployed by the official Elysium bridge factory (canonical bridged token from HyperEVM) */
+  bridged?: boolean;
   elysium?: Pick<ElysiumReport,
     "verified" | "isClone" | "implementation" | "implementationVerified" | "proxy" | "owner" | "creator" | "factory" |
     "createdAt" | "liquidityPercent" | "burnedPercent" | "creatorPercent" | "sourceFlags" | "holderCountCapped" | "topHolders">;
@@ -309,9 +314,22 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     report.risks.push({ level: "warn", text: "No trading pool found on DexScreener yet — price and liquidity can't be confirmed." });
   }
   if (report.found) {
-    // A launchpad clone that borrows the name of a major asset (USDC, ETH, HYPE…) is a classic scam pattern.
-    if (report.elysium?.isClone && impersonates(report.symbol, report.name)) {
-      report.risks.push({ level: "danger", text: `Name/symbol impersonates a well-known asset ($${report.symbol}) — this is a launchpad token, not the real one.` });
+    // A token that borrows the name of a stablecoin, tokenized RWA or major asset — but is neither on Lyno's
+    // verified list nor deployed by the official bridge — is a classic scam pattern.
+    if (report.chain === ELYSIUM.slug && !report.verifiedAsset && !report.bridged && usesProtectedName(report.symbol, report.name)) {
+      report.risks.push({
+        level: "danger",
+        text: report.elysium?.isClone
+          ? `Name/symbol impersonates a well-known asset ($${report.symbol}) — this is a launchpad token, not the real one.`
+          : `Name/symbol impersonates a well-known asset ($${report.symbol}) — it is not the verified ${report.symbol} on Elysium.`,
+      });
+    }
+    // Pegged assets (stablecoins): price drifting away from $1 is the signal that matters most.
+    if (report.verifiedAsset?.peg === "USD" && report.priceUsd !== undefined) {
+      const { deviationPct, status } = pegStatus(report.priceUsd, "exact");
+      const off = `${deviationPct! > 0 ? "+" : ""}${deviationPct!.toFixed(2)}% from $1`;
+      if (status === "depeg") report.risks.push({ level: "danger", text: `Depeg: trading at $${report.priceUsd.toFixed(4)} (${off}).` });
+      else if (status === "watch") report.risks.push({ level: "warn", text: `Slightly off peg: $${report.priceUsd.toFixed(4)} (${off}).` });
     }
     // Cyrillic/Greek letters hidden in a Latin ticker ("Pеrp" with a Cyrillic е) — made to fool search and eyes.
     if (hasLookalikeChars(`${report.symbol ?? ""} ${report.name ?? ""}`)) {
@@ -335,29 +353,16 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     const danger = report.risks.filter((r) => r.level === "danger").length;
     const warn = report.risks.filter((r) => r.level === "warn").length;
     report.verdict = danger > 0 ? "high" : warn >= 2 || veryNew ? "medium" : "low";
+    // Verified assets: holder concentration (bridge custody, staking vaults) is normal — only the peg can lift the verdict.
+    if (report.verifiedAsset && !danger) report.verdict = report.risks.some((r) => r.text.startsWith("Slightly off peg")) ? "medium" : "low";
     if (report.sources.length === 1 && report.sources[0] === "DexScreener" && !danger) report.verdict = warn ? "medium" : "unknown";
   }
   return report;
 }
 
-const MAJOR_SYMBOLS = new Set([
-  "USDC", "USDT", "USD1", "USDE", "USDS", "USDH", "DAI", "FDUSD", "PYUSD",
-  "ETH", "WETH", "STETH", "BTC", "WBTC", "CBBTC", "UBTC", "SOL", "BNB",
-  "HYPE", "WHYPE", "KHYPE", "KNTQ",
-  // large, well-known tokens that launchpad copycats like to reuse
-  "WLFI", "TRUMP", "MELANIA", "DOGE", "SHIB", "PEPE", "BONK", "WIF", "LINK", "UNI", "AAVE",
-  "ARB", "OP", "XRP", "ADA", "TON", "TRX", "SUI", "AVAX", "MATIC", "POL", "ENA", "ONDO",
-]);
-const MAJOR_NAMES = /^(usd coin|tether( usd)?|wrapped (ether|bitcoin|hype)|ethereum|bitcoin|hyperliquid|kinetiq)$/i;
-
 /** Letters from Cyrillic / Greek mixed into an otherwise Latin name or ticker. */
 export function hasLookalikeChars(s: string): boolean {
   return /[A-Za-z]/.test(s) && /[Ͱ-ϿЀ-ӿ]/.test(s);
-}
-
-function impersonates(symbol?: string, name?: string): boolean {
-  const s = (symbol ?? "").replace(/^\$/, "").trim().toUpperCase();
-  return MAJOR_SYMBOLS.has(s) || MAJOR_NAMES.test((name ?? "").trim());
 }
 
 function applyElysium(report: TokenReport, e: ElysiumReport) {
@@ -384,6 +389,13 @@ function applyElysium(report: TokenReport, e: ElysiumReport) {
   if (!report.links.some((l) => l.url === e.explorerUrl)) report.links.unshift({ label: "Elysium Explorer", url: e.explorerUrl });
   for (const l of e.socials) if (!report.links.some((x) => x.url === l.url)) report.links.push(l);
 
+  const reg = registryByAddress.get(report.address.toLowerCase());
+  report.bridged = (e.factory ?? "").toLowerCase() === BRIDGE_FACTORY;
+  if (reg) report.verifiedAsset = { symbol: reg.symbol, name: reg.name, kind: reg.kind, peg: reg.peg, verifiedBy: reg.verifiedBy, note: reg.note };
+  const byDesign = !!reg || report.bridged;
+  if (reg) report.risks.push({ level: "info", text: `Verified Elysium asset: ${reg.name} — ${reg.verifiedBy}.` });
+  else if (report.bridged) report.risks.push({ level: "info", text: "Canonical bridged token — deployed by the official Elysium bridge from HyperEVM." });
+
   const owned = !!e.owner && !e.ownerRenounced;
   if (s.openSource === false) {
     report.risks.push({
@@ -393,9 +405,17 @@ function applyElysium(report: TokenReport, e: ElysiumReport) {
         : "Contract source code is not verified on the Elysium explorer.",
     });
   }
-  if (e.proxy) report.risks.push({ level: "warn", text: "Upgradeable proxy contract — logic can change." });
-  if (owned) report.risks.push({ level: "warn", text: "Contract still has an owner (not renounced)." });
-  for (const f of e.sourceFlags) report.risks.push({ level: owned ? "warn" : "info", text: `${f}${owned ? "" : " (no active owner)"}.` });
+  if (e.proxy) {
+    report.risks.push(byDesign
+      ? { level: "info", text: "Upgradeable proxy controlled by the bridge/issuer — expected for this kind of asset." }
+      : { level: "warn", text: "Upgradeable proxy contract — logic can change." });
+  }
+  if (owned) {
+    report.risks.push(byDesign
+      ? { level: "info", text: "Has an owner — issuer/bridge control is expected for this kind of asset." }
+      : { level: "warn", text: "Contract still has an owner (not renounced)." });
+  }
+  for (const f of e.sourceFlags) report.risks.push({ level: owned && !byDesign ? "warn" : "info", text: `${f}${owned ? (byDesign ? " (issuer control, by design)" : "") : " (no active owner)"}.` });
   if ((e.creatorPercent ?? 0) > 10) report.risks.push({ level: "warn", text: `Deployer wallet still holds ${e.creatorPercent!.toFixed(1)}% of supply.` });
   report.risks.push({ level: "info", text: "Honeypot / tax simulation is not available on Elysium yet — test with a small sell first." });
 }
@@ -426,6 +446,7 @@ function elysiumLines(r: TokenReport): string[] {
   if (!e) return ["- On-chain checks unavailable."];
   const short = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "—");
   return [
+    ...(r.verifiedAsset ? [`- Verified asset: ${r.verifiedAsset.name} — ${r.verifiedAsset.verifiedBy}`] : r.bridged ? ["- Canonical bridged token (official Elysium bridge)"] : []),
     `- Verified source: ${yn(r.security.openSource)}${e.isClone ? " (launchpad clone)" : ""} · Proxy: ${yn(e.proxy)} · Owner: ${r.security.ownerStatus ?? "—"}`,
     `- Deployer: ${short(e.creator)}${e.factory ? ` via factory ${short(e.factory)}` : ""}${e.createdAt ? ` · deployed ${formatAge(e.createdAt)} ago` : ""}`,
     ...(e.sourceFlags.length ? [`- Contract powers: ${e.sourceFlags.join("; ")}`] : []),
