@@ -6,7 +6,8 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/health", "destination": "/api/health" }
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/s/:ca", "destination": "/api/share?ca=:ca" }
   ],
   "functions": {
     "api/*.ts": { "maxDuration": 30 }

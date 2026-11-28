@@ -12,7 +12,7 @@
 | Folder | Contents |
 |---|---|
 | `server/` | MCP server (TypeScript, `@modelcontextprotocol/sdk`) — stdio & Streamable HTTP |
-| `api/` | Vercel functions: hosted MCP endpoint (`/mcp`), token-scanner chat agent (`/api/agent`), token JSON (`/api/token?ca=`, edge-cached 60 s), New on Elysium feed (`/api/feed`, edge-cached 2 min), dependency status (`/api/status`), health check (`/health`) |
+| `api/` | Vercel functions: hosted MCP endpoint (`/mcp`), token-scanner chat agent (`/api/agent`), token JSON (`/api/token?ca=`, edge-cached 60 s), New on Elysium feed (`/api/feed`, edge-cached 2 min), per-token share card image (`/api/og?ca=`) and share page (`/s/<ca>`), dependency status (`/api/status`), health check (`/health`) |
 | `public/` | Static multi-page website (HTML/CSS/JS) with the Lyno theme and logo |
 
 ## Tools
