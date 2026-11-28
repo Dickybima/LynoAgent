@@ -11,6 +11,8 @@
 | `x-article-cover.png` | 1500×600 (5:2) | Cover image for the X Article (from `article-cover.html`) |
 | `lyno-how-to.mp4` | 1920×1080, 42 s, 30 fps | "How to use Lyno" tutorial: real screen recording of the Agent scanning $LYNO + MCP connect steps |
 | `how-to-post.md` | — | "How to use Lyno" post + thread copy (English and Indonesian) |
+| `lyno-update.mp4` | 1920×1080, 34 s, 30 fps | "What's new" video: $LYNO live card, Share on X, status page, security page (real recording via `record-update.cjs`) |
+| `update-post.md` | — | Update announcement post + thread (English and Indonesian) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as

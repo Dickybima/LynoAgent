@@ -37,6 +37,12 @@
   #outro .links { margin-top: 48px; display: grid; gap: 18px; font: 600 38px "JetBrains Mono"; }
   #outro .links span { color: #7fa6b4; font-size: 24px; letter-spacing: .2em; display: inline-block; width: 190px; }
   #outro .halo { left: 1180px; top: 200px; } #outro .logo { left: 1200px; top: 220px; }
+
+  .up-list { margin-top: 40px; display: grid; gap: 14px; }
+  .up-list div { font-size: 34px; font-weight: 600; }
+  .up-list b { display: inline-block; width: 74px; font-family: "JetBrains Mono"; color: #22e5ff; }
+  #upIntro .halo, #upOutro .halo { left: 1180px; top: 200px; } #upIntro .logo, #upOutro .logo { left: 1200px; top: 220px; }
+  .lbl { color: #7fa6b4; font-size: 24px; letter-spacing: .2em; display: inline-block; width: 190px; }
 </style></head>
 <body>
   <div id="dots" class="abs"></div>
@@ -82,6 +88,33 @@
     </div>
   </div>
 
+  <div class="scene" id="upIntro">
+    <div class="halo abs"></div><img class="logo abs" src="logo.webp">
+    <div class="copy abs" style="left:150px; top:230px; width:1050px;">
+      <div class="kicker"><i></i>WHAT'S NEW ON LYNO</div>
+      <h1 style="margin-top:28px; font-size:116px; line-height:1.02; letter-spacing:-0.02em;">Four upgrades.<br><span class="grad">All live.</span></h1>
+      <div class="up-list">
+        <div><b>01</b>$LYNO, read live on the homepage</div>
+        <div><b>02</b>Share any scan on X</div>
+        <div><b>03</b>Live network status</div>
+        <div><b>04</b>Security &amp; known limits</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene" id="upOutro">
+    <div class="halo abs"></div><img class="logo abs" src="logo.webp">
+    <div class="copy abs" style="left:150px; top:250px; width:1100px;">
+      <div class="kicker"><i></i>LIVE NOW</div>
+      <h2 style="margin-top:28px; font-size:104px; line-height:1.04; letter-spacing:-0.02em;">Every token<br><span class="grad">leaves a trail.</span></h2>
+      <div class="links" style="margin-top:46px; display:grid; gap:18px; font:600 36px 'JetBrains Mono';">
+        <div><span class="lbl">TRY</span>www.lynoagent.com</div>
+        <div><span class="lbl">$LYNO</span>0x668b…b7ef · Elysium</div>
+        <div><span class="lbl">FOLLOW</span>@Lyno_Agent</div>
+      </div>
+    </div>
+  </div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -105,6 +138,11 @@ window.render = function (t, scene, dur) {
   if (scene === "mcp") {
     show(sc.querySelector(".head"), p(t, 0.2));
     ["s1", "s2", "s3"].forEach((id, i) => show($(id), p(t, 1.0 + i * 1.3, 0.7), 40));
+  }
+  if (scene === "upIntro" || scene === "upOutro") {
+    const c = sc.querySelector(".copy").children;
+    [...c].forEach((el, i) => show(el, p(t, 0.2 + i * 0.3)));
+    sc.querySelectorAll(".up-list > div").forEach((el, i) => show(el, p(t, 1.1 + i * 0.25), 20));
   }
   if (scene === "outro") {
     const c = sc.querySelector(".copy").children;
