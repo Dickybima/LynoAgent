@@ -38,7 +38,7 @@
         <div class="dd-menu" id="dd-agent">
           <a href="agent.html">Scan a token</a>
           <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
-          <a href="health">Network status</a>
+          <a href="status.html">Network status</a>
         </div>
       </div>
       <div class="dd">
@@ -60,9 +60,9 @@
       <div class="dd">
         <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-security">SECURITY</button>
         <div class="dd-menu" id="dd-security">
-          <a href="tools.html">Read-only checks</a>
-          <a href="install.html">No keys needed</a>
-          <a href="agent.html">Known limits</a>
+          <a href="security.html#read-only">Read-only checks</a>
+          <a href="security.html#keys">No keys needed</a>
+          <a href="security.html#limits">Known limits</a>
         </div>
       </div>
       <div class="dd">
@@ -135,6 +135,43 @@
         </figure>
       </div>
     </section>
+    <section class="section lyno-token" id="token">
+      <h2><span class="tag">$LYNO</span> The Lyno token, <span class="grad-text">read live by Lyno.</span></h2>
+      <p class="sub">Live numbers straight from the chain — the same scan anyone can run. Don't trust, verify.</p>
+      <div class="tk-grid">
+        <div class="tk-card">
+          <div class="tk-head">
+            <img id="tkImg" src="assets/favicon-64.png" alt="" width="44" height="44" />
+            <div><div class="tk-name" id="tkName">Lyno Agent</div><div class="tk-sub">$LYNO · Elysium</div></div>
+            <span class="verdict unknown" id="tkVerdict">LOADING</span>
+          </div>
+          <div class="tk-stats">
+            <div><span>PRICE</span><b id="tkPrice">—</b><i id="tkChange"></i></div>
+            <div><span>MARKET CAP</span><b id="tkMcap">—</b></div>
+            <div><span>LIQUIDITY</span><b id="tkLiq">—</b></div>
+            <div><span>VOLUME 24H</span><b id="tkVol">—</b></div>
+            <div><span>HOLDERS</span><b id="tkHolders">—</b></div>
+            <div><span>TOP-10 WALLETS</span><b id="tkTop">—</b></div>
+          </div>
+          <div class="sf-label">CA · ELYSIUM</div>
+          <div class="sf-box tk-ca">
+            <code id="tkCa">—</code>
+            <button type="button" class="sf-copy" id="tkCopy">COPY</button>
+          </div>
+          <div class="tk-actions">
+            <a class="btn primary" id="tkChart" href="#" target="_blank" rel="noopener noreferrer">Chart</a>
+            <a class="btn ghost" id="tkExplorer" href="#" target="_blank" rel="noopener noreferrer">Explorer</a>
+            <a class="btn ghost" id="tkScan" href="agent.html">Full scan →</a>
+          </div>
+          <div class="tk-updated" id="tkUpdated">Reading the chain…</div>
+        </div>
+        <div class="tk-chart" id="tkChartWrap">
+          <iframe id="tkFrame" title="$LYNO chart on DexScreener" loading="lazy"></iframe>
+          <div class="tk-chart-ph" id="tkChartPh">Chart loads from DexScreener…</div>
+        </div>
+      </div>
+    </section>
+
     <section class="section">
       <h2><span class="tag">GO</span> Explore Lyno</h2>
       <div class="grid menu-cards">
@@ -147,7 +184,7 @@
         <a class="card link-card" href="tools.html">
           <div class="icon">⚙</div>
           <h3>Tools</h3>
-          <p>Fourteen MCP tools: Elysium scanner, web reader, memory, files. Strict schemas, honest labels.</p>
+          <p>7 cloud tools live at the endpoint, 7 more when you run Lyno locally. Strict schemas, honest labels.</p>
           <span class="more">Open →</span>
         </a>
         <a class="card link-card" href="install.html">
@@ -206,7 +243,7 @@
           <h4>AGENT</h4>
           <a href="agent.html">Scan a token</a>
           <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
-          <a href="health">Network status</a>
+          <a href="status.html">Network status</a>
         </div>
         <div>
           <h4>PRODUCT</h4>
@@ -222,9 +259,9 @@
         </div>
         <div>
           <h4>SECURITY</h4>
-          <a href="tools.html">Read-only checks</a>
-          <a href="install.html">No keys needed</a>
-          <a href="agent.html">Known limits</a>
+          <a href="security.html#read-only">Read-only checks</a>
+          <a href="security.html#keys">No keys needed</a>
+          <a href="security.html#limits">Known limits</a>
         </div>
         <div>
           <h4>BUILD</h4>

@@ -12,7 +12,7 @@
 | Folder | Contents |
 |---|---|
 | `server/` | MCP server (TypeScript, `@modelcontextprotocol/sdk`) — stdio & Streamable HTTP |
-| `api/` | Vercel functions: hosted MCP endpoint (`/mcp`), token-scanner chat agent (`/api/agent`), health check (`/health`) |
+| `api/` | Vercel functions: hosted MCP endpoint (`/mcp`), token-scanner chat agent (`/api/agent`), token JSON (`/api/token?ca=`, edge-cached 60 s), dependency status (`/api/status`), health check (`/health`) |
 | `public/` | Static multi-page website (HTML/CSS/JS) with the Lyno theme and logo |
 
 ## Tools
@@ -111,7 +111,7 @@ Test with the MCP Inspector: `cd server && npm run inspect`
 
 ## Website
 
-The website has a navigation menu across these pages: `index.html` (Home), `agent.html` (token scanner chat), `tools.html`, `install.html`, `how-it-works.html` and `playground.html` (live tool runner). Open `public/index.html` directly in a browser, or serve the `public/` folder from any static host (GitHub Pages, Netlify, Vercel).
+The website has a navigation menu across these pages: `index.html` (Home), `agent.html` (token scanner chat), `status.html` (live dependency status), `security.html` (security & known limits), `tools.html`, `install.html`, `how-it-works.html` and `playground.html` (live tool runner). Open `public/index.html` directly in a browser, or serve the `public/` folder from any static host (GitHub Pages, Netlify, Vercel).
 
 ## License
 

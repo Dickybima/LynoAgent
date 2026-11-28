@@ -231,3 +231,64 @@ document.querySelectorAll(".tab").forEach((tab) => {
     setTimeout(() => (btn.textContent = "COPY"), 1500);
   });
 })();
+
+// $LYNO live card (home): reads /api/token for the official CA
+(() => {
+  const card = document.getElementById("token");
+  if (!card) return;
+  const ca = (SITE.ca || "").trim();
+  if (!/^0x[a-fA-F0-9]{40}$/.test(ca)) { card.hidden = true; return; }
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => {
+    if (n === undefined || n === null) return "—";
+    if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+    if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+    if (n >= 1e3) return `$${(n / 1e3).toFixed(2)}K`;
+    if (n >= 1) return `$${n.toFixed(4)}`;
+    return `$${Number(n.toPrecision(4))}`;
+  };
+  $("tkCa").textContent = ca;
+  $("tkChart").href = `https://dexscreener.com/elysium/${ca}`;
+  $("tkExplorer").href = `https://elysium.kinetiq.xyz/explorer/token/${ca}`;
+  $("tkScan").href = `agent.html?ca=${ca}`;
+  $("tkCopy").addEventListener("click", async () => {
+    const b = $("tkCopy");
+    try { await navigator.clipboard.writeText(ca); b.textContent = "COPIED"; } catch { b.textContent = "FAILED"; }
+    setTimeout(() => (b.textContent = "COPY"), 1500);
+  });
+
+  let framed = false;
+  async function load() {
+    if (location.protocol === "file:") { $("tkUpdated").textContent = "Live data loads on the deployed site."; return; }
+    try {
+      const r = await fetch(`/api/token?ca=${ca}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const t = await r.json();
+      if (!t.found) throw new Error("token not found");
+      $("tkName").textContent = t.name || "Lyno Agent";
+      if (t.imageUrl) { const im = $("tkImg"); im.onerror = () => { im.onerror = null; im.src = "assets/favicon-64.png"; }; im.src = t.imageUrl; }
+      $("tkPrice").textContent = usd(t.priceUsd);
+      const ch = t.priceChange?.h24;
+      $("tkChange").textContent = ch === undefined ? "" : `${ch > 0 ? "+" : ""}${ch.toFixed(2)}% 24h`;
+      $("tkChange").className = ch > 0 ? "up" : ch < 0 ? "down" : "";
+      $("tkMcap").textContent = usd(t.marketCap);
+      $("tkLiq").textContent = usd(t.liquidityUsd);
+      $("tkVol").textContent = usd(t.volume24h);
+      $("tkHolders").textContent = t.holders === undefined ? "—" : `${t.holders.toLocaleString("en-US")}${t.elysium?.holderCountCapped ? "+" : ""}`;
+      $("tkTop").textContent = t.top10Percent === undefined ? "—" : `${t.top10Percent.toFixed(1)}%`;
+      const v = $("tkVerdict");
+      v.className = `verdict ${t.verdict}`;
+      v.textContent = { low: "LOW RISK", medium: "MEDIUM RISK", high: "HIGH RISK", unknown: "UNRATED" }[t.verdict] || "UNRATED";
+      $("tkUpdated").textContent = `Updated ${new Date().toLocaleTimeString()} · sources: ${t.sources.join(", ")}`;
+      if (!framed && t.mainPair?.url) {
+        framed = true;
+        $("tkFrame").addEventListener("load", () => ($("tkChartPh").hidden = true));
+        $("tkFrame").src = `${t.mainPair.url}?embed=1&theme=dark&trades=0&info=0`;
+      }
+    } catch (err) {
+      $("tkUpdated").textContent = `Live data unavailable right now (${err.message}). Use the links above.`;
+    }
+  }
+  load();
+  setInterval(load, 60_000);
+})();

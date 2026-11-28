@@ -61,6 +61,34 @@
       .join("");
   }
 
+  // "Share on X" + "Copy link" under each scanned token
+  const SITE_URL = typeof SITE !== "undefined" ? SITE.domain : "https://www.lynoagent.com";
+  const X_HANDLE = typeof SITE !== "undefined" && SITE.x ? `@${SITE.x}` : "";
+  const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+  function shareText(t) {
+    const verdict = { low: "🟢 LOW", medium: "🟡 MEDIUM", high: "🔴 HIGH", unknown: "⚪ UNRATED" }[t.verdict] || "⚪ UNRATED";
+    const bits = [];
+    if (t.holders !== undefined) bits.push(`${t.holders.toLocaleString("en-US")}${t.elysium?.holderCountCapped ? "+" : ""} holders`);
+    if (t.top10Percent !== undefined) bits.push(`top-10 wallets ${t.top10Percent.toFixed(1)}%`);
+    if (t.security?.ownerStatus) bits.push(`owner: ${t.security.ownerStatus.toLowerCase()}`);
+    else if (t.security?.honeypot !== undefined) bits.push(t.security.honeypot ? "honeypot 🚨" : "no honeypot");
+    return `${X_HANDLE || "Lyno"} scanned $${t.symbol || "?"} on ${t.chainName || "chain"}: ${verdict} risk\n${bits.join(" · ")}\n\nScan any token 👇`;
+  }
+  function shareBar(tokens) {
+    return tokens.filter((t) => t.found).map((t) => {
+      const link = `${SITE_URL}/agent?ca=${encodeURIComponent(t.address)}`;
+      const intent = `https://x.com/intent/post?text=${encodeURIComponent(shareText(t))}&url=${encodeURIComponent(link)}`;
+      return `<div class="share-bar"><a href="${esc(intent)}" target="_blank" rel="noopener noreferrer">${X_ICON} Share on X</a>` +
+        `<button type="button" class="copy-link" data-link="${esc(link)}">Copy link</button></div>`;
+    }).join("");
+  }
+  log.addEventListener("click", async (e) => {
+    const b = e.target.closest(".copy-link");
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.link); b.textContent = "Copied ✓"; } catch { b.textContent = "Failed"; }
+    setTimeout(() => (b.textContent = "Copy link"), 1500);
+  });
+
   async function send(text) {
     const message = text.trim();
     if (!message) return;
@@ -88,7 +116,8 @@
       const html =
         tokenHeader(tokens) +
         markdown(body) +
-        (data.aiError ? `<p class="muted small">${esc(data.aiError)}</p>` : "");
+        (data.aiError ? `<p class="muted small">${esc(data.aiError)}</p>` : "") +
+        shareBar(tokens);
       addMessage("bot", html);
       history.push({ role: "user", content: message }, { role: "assistant", content: data.reply || "" });
     } catch (err) {

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Network Status — Lyno</title>
+  <meta name="description" content="Lyno is an MCP server for Elysium. Connect it to Claude, Cursor or any MCP client and your AI can trace deployers, real holders, liquidity and contract powers on its own." />
+  <meta name="theme-color" content="#02060a" />
+  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+  <link rel="canonical" href="https://www.lynoagent.com/status" />
+  <meta property="og:url" content="https://www.lynoagent.com/status" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@Lyno_Agent" />
+  <meta property="og:title" content="Lyno Agent" />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
+  <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="index.html" aria-label="Lyno Agent home">
+      <img src="assets/favicon-64.png" alt="" width="32" height="32" />
+      <span>LYNO <b>AGENT</b></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="menu" aria-label="Main">
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-agent">AGENT</button>
+        <div class="dd-menu" id="dd-agent">
+          <a href="agent.html">Scan a token</a>
+          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="status.html">Network status</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-product">PRODUCT</button>
+        <div class="dd-menu" id="dd-product">
+          <a href="how-it-works.html">How it works</a>
+          <a href="tools.html" aria-current="page">Tools</a>
+          <a href="playground.html#try">Playground</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-clients">CLIENTS</button>
+        <div class="dd-menu" id="dd-clients">
+          <a href="playground.html#connect">Claude</a>
+          <a href="playground.html#connect">Claude Code</a>
+          <a href="playground.html#connect">Cursor &amp; VS Code</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-security">SECURITY</button>
+        <div class="dd-menu" id="dd-security">
+          <a href="tools.html" aria-current="page">Read-only checks</a>
+          <a href="security.html#keys">No keys needed</a>
+          <a href="security.html#limits">Known limits</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-build">BUILD</button>
+        <div class="dd-menu" id="dd-build">
+          <a href="install.html">Install locally</a>
+          <a href="install.html">Configuration</a>
+          <a href="playground.html#connect">MCP endpoint</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section">
+      <h1 class="page-title">Network Status</h1>
+      <p class="sub">Live health of Lyno and every data source it reads from. Refreshes every 30 seconds.</p>
+
+      <div class="status-banner" id="stBanner"><span class="status-dot" id="stDot"></span><span id="stText">Checking…</span></div>
+      <div class="status-list" id="stList"></div>
+      <p class="note" id="stMeta">Endpoints: <code>https://www.lynoagent.com/mcp</code> · <code>https://www.lynoagent.com/health</code></p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/favicon-64.png" alt="" width="24" height="24" />
+    <span>Lyno Agent · MIT License · built on the Model Context Protocol</span>
+    <a class="x-link" href="https://x.com/Lyno_Agent" target="_blank" rel="noopener noreferrer" aria-label="Lyno Agent on X" title="@Lyno_Agent on X" data-x-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+  </footer>
+
+  <script src="main.js"></script>
+  <script src="status.js"></script>
+</body>
+</html>
