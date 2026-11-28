@@ -13,6 +13,8 @@
 | `how-to-post.md` | — | "How to use Lyno" post + thread copy (English and Indonesian) |
 | `lyno-update.mp4` | 1920×1080, 34 s, 30 fps | "What's new" video: $LYNO live card, Share on X, status page, security page (real recording via `record-update.cjs`) |
 | `update-post.md` | — | Update announcement post + thread (English and Indonesian) |
+| `lyno-radar.mp4` | 1920×1080, 33 s, 30 fps | "New on Elysium" radar video: home snippet, /new feed with filters, a fake USDC flagged HIGH (via `record-feed.cjs`) |
+| `feed-post.md` | — | New on Elysium post + thread, no emoji (English and Indonesian) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
