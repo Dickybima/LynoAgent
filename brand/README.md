@@ -20,6 +20,8 @@
 | `cards/` | 1200×630 | Sample preview cards rendered by `/api/og` ($LYNO, fake USDC, PEPE) |
 | `lyno-signals.mp4` | 1920×1080, 35 s, 30 fps | Signals video: live board, market signals, rug-risk patterns, filters (via `record-signals.cjs`) |
 | `signals-post.md` | — | Signals launch post + thread, no emoji (English and Indonesian) |
+| `lyno-rwa.mp4` | 1920×1080, 41 s, 30 fps | RWA & Stables video: peg monitor, verified assets, copycats, fake vs real USDC scan (via `record-rwa.cjs`) |
+| `rwa-post.md` | — | RWA & Stables launch post + thread, no emoji (English and Indonesian) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
