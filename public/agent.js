@@ -65,14 +65,63 @@
   const SITE_URL = typeof SITE !== "undefined" ? SITE.domain : "https://www.lynoagent.com";
   const X_HANDLE = typeof SITE !== "undefined" && SITE.x ? `@${SITE.x}` : "";
   const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+  // Same ordering as the New on Elysium cards: dangers first, then token-specific warnings,
+  // and last the ones almost every fresh launchpad token shares.
+  function topFlag(t) {
+    const rank = (r) => (r.level === "danger" ? 0 : /launchpad clone|Very new token/i.test(r.text) ? 2 : 1);
+    const r = (t.risks || []).filter((x) => x.level !== "info").sort((a, b) => rank(a) - rank(b))[0];
+    return r ? shortFlag(r.text, t) : "";
+  }
+  // Tweet-sized wording for the scanner's flags
+  function shortFlag(text, t) {
+    const sym = (t.symbol || "").replace(/^\$/, "");
+    let m;
+    if (/impersonates a well-known asset/i.test(text)) return `impersonates a well-known asset — not the real ${sym}`;
+    if (/launchpad clone/i.test(text)) return "launchpad clone, source not verified";
+    if (/source code is not verified/i.test(text)) return "source not verified";
+    if (/honeypot detected/i.test(text)) return "honeypot detected";
+    if (/cannot sell their full balance/i.test(text)) return "holders can't sell their full balance";
+    if ((m = text.match(/High (sell|buy) tax: ([\d.]+)%/i))) return `${m[1].toLowerCase()} tax ${m[2]}%`;
+    if ((m = text.match(/Low liquidity \((\$[\d,]+)\)/i))) return `low liquidity (${m[1]})`;
+    if (/No liquidity reported/i.test(text)) return "no liquidity reported yet";
+    if (/No trading pool found/i.test(text)) return "no trading pool yet";
+    if ((m = text.match(/Top 10 holders own ([\d.]+)%/i))) return `top-10 holders own ${m[1]}%`;
+    if ((m = text.match(/Deployer wallet still holds ([\d.]+)%/i))) return `deployer still holds ${m[1]}%`;
+    if (/Mint authority/i.test(text)) return "mint authority still enabled";
+    if (/Freeze authority/i.test(text)) return "freeze authority enabled";
+    if (/Very new token/i.test(text)) return "less than 2 days old";
+    if (/bonding curve/i.test(text)) return "still on the bonding curve";
+    const s = text.split(" — ")[0].replace(/\.$/, "");
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+  function ownerBit(t) {
+    const s = t.security || {};
+    if (s.ownerStatus) {
+      if (/no owner/i.test(s.ownerStatus)) return "no owner";
+      if (/renounced/i.test(s.ownerStatus)) return "ownership renounced";
+      return "has an owner";
+    }
+    if (s.ownerRenounced === true) return "ownership renounced";
+    if (s.ownerRenounced === false) return "has an owner";
+    return "";
+  }
   function shareText(t) {
-    const verdict = { low: "🟢 LOW", medium: "🟡 MEDIUM", high: "🔴 HIGH", unknown: "⚪ UNRATED" }[t.verdict] || "⚪ UNRATED";
+    const verdict = { low: "LOW", medium: "MEDIUM", high: "HIGH", unknown: "UNRATED" }[t.verdict] || "UNRATED";
+    const sym = (t.symbol || "?").replace(/^\$/, "");
     const bits = [];
-    if (t.holders !== undefined) bits.push(`${t.holders.toLocaleString("en-US")}${t.elysium?.holderCountCapped ? "+" : ""} holders`);
-    if (t.top10Percent !== undefined) bits.push(`top-10 wallets ${t.top10Percent.toFixed(1)}%`);
-    if (t.security?.ownerStatus) bits.push(`owner: ${t.security.ownerStatus.toLowerCase()}`);
-    else if (t.security?.honeypot !== undefined) bits.push(t.security.honeypot ? "honeypot 🚨" : "no honeypot");
-    return `${X_HANDLE || "Lyno"} scanned $${t.symbol || "?"} on ${t.chainName || "chain"}: ${verdict} risk\n${bits.join(" · ")}\n\nScan any token 👇`;
+    if (t.holders !== undefined) {
+      const n = `${t.holders.toLocaleString("en-US")}${t.elysium?.holderCountCapped ? "+" : ""}`;
+      bits.push(`${n} holder${t.holders === 1 ? "" : "s"}`);
+    }
+    if (t.top10Percent) bits.push(`top-10 wallets ${t.top10Percent.toFixed(1)}%`); // skip 0% (only pools hold it)
+    const owner = ownerBit(t);
+    if (owner) bits.push(owner);
+    const flag = topFlag(t);
+    const lines = [`$${sym} on ${t.chainName || "chain"} — ${verdict} risk`];
+    if (bits.length) lines.push(bits.join(" · "));
+    lines.push(flag ? `Flag: ${flag}` : "No red flags found by the automated checks");
+    lines.push("", `Scanned by ${X_HANDLE || "Lyno"}`);
+    return lines.join("\n");
   }
   function shareBar(tokens) {
     return tokens.filter((t) => t.found).map((t) => {
