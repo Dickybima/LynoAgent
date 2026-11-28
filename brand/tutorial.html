@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { width: 1920px; height: 1080px; position: relative; color: #d8f6ff; font-family: "Space Grotesk", sans-serif; }
+  .abs { position: absolute; }
+  #dots { inset: 0; background-image: radial-gradient(rgba(34,229,255,0.16) 1.2px, transparent 1.7px); background-size: 18px 18px;
+          -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 25%, transparent 80%); mask-image: radial-gradient(ellipse at 50% 50%, #000 25%, transparent 80%); }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .kicker { font: 700 26px "JetBrains Mono", monospace; letter-spacing: .32em; color: #19e6a0; display: flex; align-items: center; gap: 16px; }
+  .kicker i { width: 14px; height: 14px; border-radius: 50%; background: #19e6a0; box-shadow: 0 0 16px #19e6a0; }
+  .grad { background: linear-gradient(90deg, #19e6a0, #22e5ff 45%, #3d6bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .halo { width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle, rgba(34,229,255,0.32), rgba(61,107,255,0.12) 48%, transparent 70%); filter: blur(30px); }
+  .logo { width: 600px; -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 58%, transparent 71%); mask-image: radial-gradient(circle at 50% 46%, #000 58%, transparent 71%); }
+
+  /* intro */
+  #intro .copy { left: 150px; top: 290px; width: 1050px; }
+  #intro h1 { margin-top: 30px; font-size: 120px; line-height: 1.02; letter-spacing: -0.02em; }
+  #intro .ways { margin-top: 44px; display: flex; gap: 22px; }
+  .way { padding: 18px 26px; border-radius: 14px; border: 1.5px solid rgba(34,229,255,.35); background: rgba(6,18,26,.85); font-size: 30px; font-weight: 600; }
+  .way b { font-family: "JetBrains Mono"; color: #22e5ff; margin-right: 12px; }
+  #intro .halo { left: 1180px; top: 200px; } #intro .logo { left: 1200px; top: 220px; }
+
+  /* mcp */
+  #mcp .head { left: 150px; top: 110px; }
+  #mcp h2 { margin-top: 22px; font-size: 84px; line-height: 1.05; letter-spacing: -0.02em; }
+  #mcp .steps { left: 150px; top: 400px; width: 1620px; display: grid; gap: 22px; }
+  .step { display: grid; grid-template-columns: 74px 1fr; gap: 26px; align-items: center; padding: 24px 30px; border-radius: 18px; background: rgba(6,18,26,.9); border: 1.5px solid rgba(34,229,255,.22); }
+  .step .n { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(90deg,#19e6a0,#22e5ff); color: #02060a; font: 700 28px "JetBrains Mono"; }
+  .step h3 { font-size: 36px; }
+  .step p { margin-top: 6px; font-size: 27px; color: #9fc3cf; }
+  .step code { font-family: "JetBrains Mono"; color: #22e5ff; font-size: 26px; background: rgba(34,229,255,.08); padding: 2px 10px; border-radius: 6px; }
+
+  /* outro */
+  #outro .copy { left: 150px; top: 270px; width: 1100px; }
+  #outro h2 { margin-top: 28px; font-size: 104px; line-height: 1.04; letter-spacing: -0.02em; }
+  #outro .links { margin-top: 48px; display: grid; gap: 18px; font: 600 38px "JetBrains Mono"; }
+  #outro .links span { color: #7fa6b4; font-size: 24px; letter-spacing: .2em; display: inline-block; width: 190px; }
+  #outro .halo { left: 1180px; top: 200px; } #outro .logo { left: 1200px; top: 220px; }
+</style></head>
+<body>
+  <div id="dots" class="abs"></div>
+
+  <div class="scene" id="intro">
+    <div class="halo abs"></div><img class="logo abs" id="introLogo" src="logo.webp">
+    <div class="copy abs">
+      <div class="kicker"><i></i>HOW TO USE LYNO</div>
+      <h1>Scan any token<br><span class="grad">in seconds.</span></h1>
+      <div class="ways"><div class="way"><b>01</b>In your browser</div><div class="way"><b>02</b>Inside your AI (MCP)</div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="way1">
+    <div class="abs" style="left:150px; top:380px;" id="w1head">
+      <div class="kicker"><i></i>WAY 01 · IN YOUR BROWSER</div>
+      <h2 style="margin-top:22px; font-size:96px; line-height:1.05; letter-spacing:-0.02em;">Paste a CA.<br><span class="grad">Hit Scan.</span></h2>
+    </div>
+  </div>
+
+  <div class="scene" id="mcp">
+    <div class="head abs">
+      <div class="kicker"><i></i>WAY 02 · INSIDE YOUR AI</div>
+      <h2>Plug Lyno into Claude.<br><span class="grad">Then just ask.</span></h2>
+    </div>
+    <div class="steps abs">
+      <div class="step" id="s1"><div class="n">1</div><div><h3>Claude.ai / Claude Desktop</h3><p>Settings → Connectors → Add custom connector → <code>https://www.lynoagent.com/mcp</code></p></div></div>
+      <div class="step" id="s2"><div class="n">2</div><div><h3>Claude Code <span style="font-weight:500;color:#7fa6b4;font-size:26px">— or add the same URL in Cursor / VS Code</span></h3><p><code>claude mcp add --transport http lyno-agent https://www.lynoagent.com/mcp</code></p></div></div>
+      <div class="step" id="s3"><div class="n">3</div><div><h3>Ask in plain words</h3><p>“Is <code>0x668b…b7ef</code> safe on Elysium?” — your AI calls Lyno and explains the answer.</p></div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="outro">
+    <div class="halo abs"></div><img class="logo abs" id="outroLogo" src="logo.webp">
+    <div class="copy abs">
+      <div class="kicker"><i></i>NO WALLET · NO API KEY</div>
+      <h2>Give your AI<br><span class="grad">eyes on-chain.</span></h2>
+      <div class="links">
+        <div><span>SCAN</span>www.lynoagent.com/agent</div>
+        <div><span>MCP</span>www.lynoagent.com/mcp</div>
+        <div><span>FOLLOW</span>@Lyno_Agent</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const outE = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const p = (t, s, d = 0.6) => outE((t - s) / d);
+const show = (el, pr, dy = 30) => { el.style.opacity = pr.toFixed(3); el.style.transform = `translateY(${((1 - pr) * dy).toFixed(1)}px)`; };
+
+// render(t, scene, dur): t = seconds into this scene
+window.render = function (t, scene, dur) {
+  document.querySelectorAll(".scene").forEach((s) => (s.style.opacity = 0));
+  const sc = $(scene);
+  const fade = clamp(t / 0.4) * clamp((dur - t) / 0.4);
+  sc.style.opacity = fade.toFixed(3);
+  sc.querySelectorAll(".logo").forEach((l) => (l.style.transform = `translateY(${(Math.sin(t * 1.4) * 10).toFixed(1)}px) rotateY(${(t * 45).toFixed(1)}deg)`));
+  sc.querySelectorAll(".halo").forEach((h) => (h.style.opacity = (0.75 + 0.25 * Math.sin(t * 2)).toFixed(3)));
+  if (scene === "intro") {
+    const c = sc.querySelector(".copy").children;
+    [...c].forEach((el, i) => show(el, p(t, 0.2 + i * 0.35)));
+  }
+  if (scene === "way1") show($("w1head"), p(t, 0.15));
+  if (scene === "mcp") {
+    show(sc.querySelector(".head"), p(t, 0.2));
+    ["s1", "s2", "s3"].forEach((id, i) => show($(id), p(t, 1.0 + i * 1.3, 0.7), 40));
+  }
+  if (scene === "outro") {
+    const c = sc.querySelector(".copy").children;
+    [...c].forEach((el, i) => show(el, p(t, 0.2 + i * 0.3)));
+  }
+};
+window.render(0, "intro", 3);
+</script>
+</body></html>

@@ -9,6 +9,8 @@
 | `lyno-coin.gif` | 400×400, 15 fps | Same coin as a looping GIF for Telegram / Discord |
 | `x-article.md` | — | Long-form X Article: "Introducing Lyno: Give Your AI Eyes On-Chain" |
 | `x-article-cover.png` | 1500×600 (5:2) | Cover image for the X Article (from `article-cover.html`) |
+| `lyno-how-to.mp4` | 1920×1080, 48 s | "How to use Lyno" tutorial: real screen recording of the Agent scanning $LYNO + MCP connect steps |
+| `how-to-post.md` | — | "How to use Lyno" post + thread copy (English and Indonesian) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
@@ -20,3 +22,7 @@ The video is rendered frame by frame from `video.html` (each frame calls `window
 node render.cjs "$PWD/video.html" frames 30 30   # 900 JPEG frames into ./frames
 ffmpeg -framerate 30 -i frames/%05d.jpg -c:v libx264 -profile:v high -crf 18 -pix_fmt yuv420p -movflags +faststart lyno-intro.mp4
 ```
+
+The how-to video is built from a real recording of the site (`record-agent.cjs`, captures timestamped
+screenshots while it clicks through `/agent`) plus title cards from `tutorial.html` (`render-scenes.cjs`),
+joined with ffmpeg's concat demuxer.
