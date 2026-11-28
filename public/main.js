@@ -6,7 +6,7 @@ const SITE = {
   x: "Lyno_Agent", // X / Twitter handle without "@"
   email: "",    // contact email, e.g. "hello@lynoagent.com"
   token: "LYNO", // token symbol shown in the footer
-  ca: "",       // token contract address on Elysium (0x…)
+  ca: "0x668bd3bb912cf69e8b6f747676901f3daa43b7ef", // official $LYNO contract on Elysium
 };
 
 // Mobile menu
@@ -147,6 +147,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
     f.querySelectorAll(".sf-sym").forEach((el) => (el.textContent = sym));
     $("sfExplorer").href = `https://elysium.kinetiq.xyz/explorer/token/${ca}`;
     $("sfScan").href = `agent.html?ca=${ca}`;
+    $("sfChart").href = `https://dexscreener.com/elysium/${ca}`;
   }
 
   f.querySelectorAll(".sf-copy").forEach((btn) => {
