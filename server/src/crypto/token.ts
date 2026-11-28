@@ -306,14 +306,21 @@ export async function lookupToken(address: string): Promise<TokenReport> {
 
   // 3) Market-structure risks
   if (report.chain === ELYSIUM.slug && !report.sources.includes("DexScreener") && report.found) {
-    report.risks.push({ level: "info", text: "No DexScreener pair yet — price comes from the Elysium explorer." });
+    report.risks.push({ level: "warn", text: "No trading pool found on DexScreener yet — price and liquidity can't be confirmed." });
   }
   if (report.found) {
+    // A launchpad clone that borrows the name of a major asset (USDC, ETH, HYPE…) is a classic scam pattern.
+    if (report.elysium?.isClone && impersonates(report.symbol, report.name)) {
+      report.risks.push({ level: "danger", text: `Name/symbol impersonates a well-known asset ($${report.symbol}) — this is a launchpad token, not the real one.` });
+    }
     if (report.bondingCurve) report.risks.push({ level: "warn", text: `Still on the ${report.mainPair?.dex ?? "launchpad"} bonding curve — not migrated to a DEX pool yet.` });
+    else if (report.liquidityUsd === 0 && report.sources.includes("DexScreener")) report.risks.push({ level: "warn", text: "No liquidity reported for this pool yet — it may be empty or not indexed." });
     else if (report.liquidityUsd !== undefined && report.liquidityUsd < 10_000) report.risks.push({ level: "warn", text: `Low liquidity ($${Math.round(report.liquidityUsd).toLocaleString("en-US")}).` });
     if (report.top10Percent !== undefined && report.top10Percent > 50) report.risks.push({ level: "warn", text: `Top 10 holders own ${report.top10Percent.toFixed(1)}% of supply.` });
-    const veryNew = report.mainPair?.ageDays !== undefined && report.mainPair.ageDays < 2;
-    if (veryNew) report.risks.push({ level: "warn", text: "Very new token — pool is less than 2 days old. Expect high volatility." });
+    // Age: pool creation from DexScreener, or the contract's deploy time on Elysium when there's no pool yet.
+    const bornAt = report.mainPair?.createdAt ?? report.elysium?.createdAt;
+    const veryNew = !!bornAt && Date.now() - Date.parse(bornAt) < 2 * 86_400_000;
+    if (veryNew) report.risks.push({ level: "warn", text: "Very new token — less than 2 days old. Expect high volatility." });
     if (!report.sources.includes("DexScreener") && report.chain !== ELYSIUM.slug) report.risks.push({ level: "info", text: "No DEX trading pair found yet." });
 
     const danger = report.risks.filter((r) => r.level === "danger").length;
@@ -322,6 +329,21 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     if (report.sources.length === 1 && report.sources[0] === "DexScreener") report.verdict = warn ? "medium" : "unknown";
   }
   return report;
+}
+
+const MAJOR_SYMBOLS = new Set([
+  "USDC", "USDT", "USD1", "USDE", "USDS", "USDH", "DAI", "FDUSD", "PYUSD",
+  "ETH", "WETH", "STETH", "BTC", "WBTC", "CBBTC", "UBTC", "SOL", "BNB",
+  "HYPE", "WHYPE", "KHYPE", "KNTQ",
+  // large, well-known tokens that launchpad copycats like to reuse
+  "WLFI", "TRUMP", "MELANIA", "DOGE", "SHIB", "PEPE", "BONK", "WIF", "LINK", "UNI", "AAVE",
+  "ARB", "OP", "XRP", "ADA", "TON", "TRX", "SUI", "AVAX", "MATIC", "POL", "ENA", "ONDO",
+]);
+const MAJOR_NAMES = /^(usd coin|tether( usd)?|wrapped (ether|bitcoin|hype)|ethereum|bitcoin|hyperliquid|kinetiq)$/i;
+
+function impersonates(symbol?: string, name?: string): boolean {
+  const s = (symbol ?? "").replace(/^\$/, "").trim().toUpperCase();
+  return MAJOR_SYMBOLS.has(s) || MAJOR_NAMES.test((name ?? "").trim());
 }
 
 function applyElysium(report: TokenReport, e: ElysiumReport) {

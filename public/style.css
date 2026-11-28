@@ -422,3 +422,36 @@ footer { display: flex; align-items: center; justify-content: center; gap: 10px;
 .share-bar a, .share-bar button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(34, 229, 255, 0.06); color: var(--text); font: 600 0.8rem var(--sans); cursor: pointer; text-decoration: none !important; }
 .share-bar a:hover, .share-bar button:hover { border-color: var(--cyan); color: var(--cyan); }
 .share-bar svg { width: 14px; height: 14px; }
+
+/* New on Elysium feed */
+.fd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.fd-meta { font: 0.78rem var(--mono); color: var(--muted); }
+.fd-all { font: 600 0.88rem var(--sans); }
+.fd-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.fd-filters button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 0.82rem var(--sans); cursor: pointer; }
+.fd-filters button i { font-style: normal; font-family: var(--mono); margin-left: 4px; color: var(--cyan); }
+.fd-filters button.active { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
+.fd-filters button.active i { color: var(--bg); }
+.fd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.fd-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-width: 0; transition: border-color .2s, transform .2s; }
+.fd-card:hover { border-color: rgba(34, 229, 255, 0.5); transform: translateY(-2px); }
+.fd-card.high { border-color: rgba(255, 77, 109, 0.45); }
+.fd-card[hidden] { display: none; }
+.fd-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fd-avw { position: relative; width: 40px; height: 40px; flex: none; }
+.fd-av, .fd-avw img { position: absolute; inset: 0; width: 40px; height: 40px; border-radius: 50%; }
+.fd-av { display: grid; place-items: center; background: linear-gradient(135deg, #0d3b4a, #0a1a24); border: 1px solid var(--line); font: 700 0.85rem var(--mono); color: var(--cyan); }
+.fd-avw img { object-fit: cover; }
+.fd-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fd-id b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-id span { font: 0.75rem var(--mono); color: var(--muted); }
+.fd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fd-stats div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, 0.35); min-width: 0; }
+.fd-stats span { display: block; font: 600 0.6rem var(--mono); letter-spacing: 0.14em; color: var(--muted); }
+.fd-stats b { display: block; font: 700 0.9rem var(--mono); overflow-wrap: anywhere; }
+.fd-flag { margin: 0; font-size: 0.84rem; color: #ffd27a; line-height: 1.45; }
+.fd-flag.danger { color: #ff8da1; font-weight: 600; }
+.fd-flag.ok { color: var(--green); }
+.fd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.fd-actions a, .fd-actions button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(34, 229, 255, 0.06); color: var(--text); font: 600 0.78rem var(--sans); cursor: pointer; }
+.fd-actions a:hover, .fd-actions button:hover { border-color: var(--cyan); color: var(--cyan); }
