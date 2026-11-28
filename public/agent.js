@@ -125,7 +125,9 @@
   }
   function shareBar(tokens) {
     return tokens.filter((t) => t.found).map((t) => {
-      const link = `${SITE_URL}/s/${encodeURIComponent(t.address)}`; // share page with a per-token preview card
+      // Share page with a per-token preview card. `v` changes every hour so X (which caches cards per URL
+      // for days) always fetches a fresh card with current numbers.
+      const link = `${SITE_URL}/s/${encodeURIComponent(t.address)}?v=${Math.floor(Date.now() / 3_600_000).toString(36)}`;
       const intent = `https://x.com/intent/post?text=${encodeURIComponent(shareText(t))}&url=${encodeURIComponent(link)}`;
       return `<div class="share-bar"><a href="${esc(intent)}" target="_blank" rel="noopener noreferrer">${X_ICON} Share on X</a>` +
         `<button type="button" class="copy-link" data-link="${esc(link)}">Copy link</button></div>`;

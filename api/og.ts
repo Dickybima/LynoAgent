@@ -101,6 +101,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const png = Buffer.from(await image.arrayBuffer());
     res.writeHead(200, {
       "content-type": "image/png",
+      "content-length": String(png.length),
       "cache-control": report?.found ? "public, s-maxage=300, stale-while-revalidate=3600" : "public, s-maxage=60",
     });
     res.end(png);
