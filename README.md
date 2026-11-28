@@ -12,7 +12,7 @@
 | Folder | Contents |
 |---|---|
 | `server/` | MCP server (TypeScript, `@modelcontextprotocol/sdk`) — stdio & Streamable HTTP |
-| `api/` | Vercel functions: hosted MCP endpoint (`/mcp`), token-scanner chat agent (`/api/agent`), token JSON (`/api/token?ca=`, edge-cached 60 s), New on Elysium feed (`/api/feed`, edge-cached 2 min), per-token share card image (`/api/og?ca=`) and share page (`/s/<ca>`), dependency status (`/api/status`), health check (`/health`) |
+| `api/` | Vercel functions: hosted MCP endpoint (`/mcp`), token-scanner chat agent (`/api/agent`), token JSON (`/api/token?ca=`, edge-cached 60 s), New on Elysium feed (`/api/feed`, edge-cached 2 min), Signals (`/api/signals`, edge-cached 60 s), per-token share card image (`/api/og?ca=`) and share page (`/s/<ca>`), dependency status (`/api/status`), health check (`/health`) |
 | `public/` | Static multi-page website (HTML/CSS/JS) with the Lyno theme and logo |
 
 ## Tools
@@ -21,7 +21,7 @@
 |---|---|
 | Workspace | `list_directory`, `read_file`, `write_file`, `search_files` (locked to `LYNO_WORKSPACE`) |
 | Web | `fetch_url` (HTML → text) |
-| Crypto | `token_info` (token details + risk checks by contract address) |
+| Crypto | `token_info` (token details + risk checks by contract address), `elysium_signals` (what's moving on Elysium now + rug-risk patterns) |
 | Memory | `remember`, `recall`, `forget` (stored in `~/.lyno-agent/memory.json`) |
 | Utilities | `calculate` (no `eval`), `get_time`, `hash_text`, `generate_uuid`, `lyno_status` |
 
@@ -62,7 +62,7 @@ https://www.lynoagent.com/mcp
 - **Try it in the browser:** [www.lynoagent.com/playground](https://www.lynoagent.com/playground)
 - **Scan a token:** [www.lynoagent.com/agent](https://www.lynoagent.com/agent)
 
-The hosted endpoint is stateless and runs the web, crypto and utility tools only (`token_info`, `fetch_url`, `calculate`, `get_time`, `hash_text`, `generate_uuid`, `lyno_status`). `fetch_url` refuses private and local network addresses there. File and memory tools need your machine, so install locally for those.
+The hosted endpoint is stateless and runs the web, crypto and utility tools only (`token_info`, `elysium_signals`, `fetch_url`, `calculate`, `get_time`, `hash_text`, `generate_uuid`, `lyno_status`). `fetch_url` refuses private and local network addresses there. File and memory tools need your machine, so install locally for those.
 
 ## Getting started (local)
 
@@ -111,7 +111,7 @@ Test with the MCP Inspector: `cd server && npm run inspect`
 
 ## Website
 
-The website has a navigation menu across these pages: `index.html` (Home), `agent.html` (token scanner chat), `new.html` (New on Elysium: newest launchpad tokens, each scanned), `status.html` (live dependency status), `security.html` (security & known limits), `tools.html`, `install.html`, `how-it-works.html` and `playground.html` (live tool runner). Open `public/index.html` directly in a browser, or serve the `public/` folder from any static host (GitHub Pages, Netlify, Vercel).
+The website has a navigation menu across these pages: `index.html` (Home), `agent.html` (token scanner chat), `new.html` (New on Elysium: newest launchpad tokens, each scanned), `signals.html` (Signals: most-traded Elysium pools now, market signals, rug-risk patterns), `status.html` (live dependency status), `security.html` (security & known limits), `tools.html`, `install.html`, `how-it-works.html` and `playground.html` (live tool runner). Open `public/index.html` directly in a browser, or serve the `public/` folder from any static host (GitHub Pages, Netlify, Vercel).
 
 ## License
 

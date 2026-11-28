@@ -313,6 +313,15 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     if (report.elysium?.isClone && impersonates(report.symbol, report.name)) {
       report.risks.push({ level: "danger", text: `Name/symbol impersonates a well-known asset ($${report.symbol}) — this is a launchpad token, not the real one.` });
     }
+    // Cyrillic/Greek letters hidden in a Latin ticker ("Pеrp" with a Cyrillic е) — made to fool search and eyes.
+    if (hasLookalikeChars(`${report.symbol ?? ""} ${report.name ?? ""}`)) {
+      report.risks.push({ level: "danger", text: "Name uses lookalike letters (Cyrillic/Greek mixed with Latin) — a common trick to copy another token." });
+    }
+    // A collapse this size usually means liquidity was pulled or insiders dumped.
+    const h1 = report.priceChange?.h1, h24 = report.priceChange?.h24;
+    if ((h1 !== undefined && h1 <= -80) || (h24 !== undefined && h24 <= -90)) {
+      report.risks.push({ level: "danger", text: `Price collapsed ${Math.round(Math.min(h1 ?? 0, h24 ?? 0))}% (${h1 !== undefined && h1 <= -80 ? "1h" : "24h"}) — looks like a rug or insider dump.` });
+    }
     if (report.bondingCurve) report.risks.push({ level: "warn", text: `Still on the ${report.mainPair?.dex ?? "launchpad"} bonding curve — not migrated to a DEX pool yet.` });
     else if (report.liquidityUsd === 0 && report.sources.includes("DexScreener")) report.risks.push({ level: "warn", text: "No liquidity reported for this pool yet — it may be empty or not indexed." });
     else if (report.liquidityUsd !== undefined && report.liquidityUsd < 10_000) report.risks.push({ level: "warn", text: `Low liquidity ($${Math.round(report.liquidityUsd).toLocaleString("en-US")}).` });
@@ -326,7 +335,7 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     const danger = report.risks.filter((r) => r.level === "danger").length;
     const warn = report.risks.filter((r) => r.level === "warn").length;
     report.verdict = danger > 0 ? "high" : warn >= 2 || veryNew ? "medium" : "low";
-    if (report.sources.length === 1 && report.sources[0] === "DexScreener") report.verdict = warn ? "medium" : "unknown";
+    if (report.sources.length === 1 && report.sources[0] === "DexScreener" && !danger) report.verdict = warn ? "medium" : "unknown";
   }
   return report;
 }
@@ -340,6 +349,11 @@ const MAJOR_SYMBOLS = new Set([
   "ARB", "OP", "XRP", "ADA", "TON", "TRX", "SUI", "AVAX", "MATIC", "POL", "ENA", "ONDO",
 ]);
 const MAJOR_NAMES = /^(usd coin|tether( usd)?|wrapped (ether|bitcoin|hype)|ethereum|bitcoin|hyperliquid|kinetiq)$/i;
+
+/** Letters from Cyrillic / Greek mixed into an otherwise Latin name or ticker. */
+export function hasLookalikeChars(s: string): boolean {
+  return /[A-Za-z]/.test(s) && /[Ͱ-ϿЀ-ӿ]/.test(s);
+}
 
 function impersonates(symbol?: string, name?: string): boolean {
   const s = (symbol ?? "").replace(/^\$/, "").trim().toUpperCase();
