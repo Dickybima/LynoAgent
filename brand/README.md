@@ -15,6 +15,9 @@
 | `update-post.md` | — | Update announcement post + thread (English and Indonesian) |
 | `lyno-radar.mp4` | 1920×1080, 33 s, 30 fps | "New on Elysium" radar video: home snippet, /new feed with filters, a fake USDC flagged HIGH (via `record-feed.cjs`) |
 | `feed-post.md` | — | New on Elysium post + thread, no emoji (English and Indonesian) |
+| `lyno-share.mp4` | 1920×1080, 29 s, 30 fps | Share cards video: scan + Share on X / Copy link (via `record-share.cjs`), then the real preview cards from `/api/og` |
+| `share-post.md` | — | Share cards post + thread, no emoji (English and Indonesian) |
+| `cards/` | 1200×630 | Sample preview cards rendered by `/api/og` ($LYNO, fake USDC, PEPE) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
