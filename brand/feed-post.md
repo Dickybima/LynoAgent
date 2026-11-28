@@ -38,7 +38,7 @@ All, High, Medium, Low — one click.
 Every card shows the flag that matters most for that token, with Full scan, Chart and Copy CA right there.
 
 5/
-Fresh launches are risky by default. Most have no liquidity yet and a handful of holders.
+Fresh launches are high-risk by default. Most have no liquidity yet and a handful of holders.
 
 Lyno shows you exactly that, so you don't have to find out the hard way.
 
