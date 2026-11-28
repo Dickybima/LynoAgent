@@ -81,6 +81,9 @@ const FPS = 30;
   };
 
   // ---------- 1 · the board ----------
+  // Frame-by-frame recording runs much slower than real time, so freeze the page's 60 s auto-refresh
+  // (it would re-render the cards mid-shot and close the open rug-pattern panel).
+  await page.addInitScript(() => { window.setInterval = () => 0; });
   await go("/signals", () => page.waitForSelector(".sg-card", { timeout: 120000 }));
   await page.evaluate(() => document.querySelectorAll(".sg-rug").forEach((d) => (d.open = false)));
   await hold(0.4);
