@@ -27,6 +27,7 @@
 | `big-update-post.md` | — | "Big update / we keep building" post + thread recapping Deployer check, RWA & Stables, Signals (no emoji) |
 | `elysium-dev-intro.md` | — | Introduction for the Elysium team and builders: DM, X post, dev thread, one-paragraph pitch (no emoji) |
 | `lyno-token-post.md` | — | $LYNO launch (via Montra), DEX paid and token burned post + thread, with verified on-chain data (no emoji) |
+| `lyno-numbers.png` | 2400×1350 (16:9) | "$LYNO by the numbers" image for the token post (rendered from `lyno-numbers.html`) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
