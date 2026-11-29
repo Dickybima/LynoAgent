@@ -156,6 +156,28 @@ export async function deployerFor(address: string, opts: { limit?: number } = {}
   return deployerHistory(a, opts);
 }
 
+/**
+ * The wallet's transactions, newest first. A failed read must never look like "no launches", so this
+ * retries with a smaller page and throws if the explorer still won't answer.
+ */
+async function walletTxs(addr: string): Promise<Tx[]> {
+  let why = "no response";
+  for (const offset of ["1000", "300", "100"]) {
+    try {
+      const res = await fetch(`${ELYSIUM.explorerApi}?${new URLSearchParams({ module: "account", action: "txlist", address: addr, sort: "desc", page: "1", offset })}`,
+        { headers: UA, signal: AbortSignal.timeout(12_000) });
+      if (!res.ok) { why = `HTTP ${res.status}`; continue; }
+      const d = (await res.json()) as { status?: string; message?: string; result?: Tx[] | string };
+      if (Array.isArray(d.result)) return d.result; // status "0" with [] = a wallet with no transactions
+      why = String(d.result ?? d.message ?? "bad response");
+    } catch (e) {
+      why = (e as Error).message;
+    }
+    await sleep(600);
+  }
+  throw new Error(`Elysium explorer did not return this wallet's transactions (${why}).`);
+}
+
 export async function deployerHistory(address: string, opts: { limit?: number } = {}): Promise<DeployerReport> {
   const addr = address.toLowerCase();
   const limit = opts.limit ?? 40;
@@ -163,7 +185,7 @@ export async function deployerHistory(address: string, opts: { limit?: number } 
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < 5 * 60_000) return hit.data;
 
-  const txs = (await explorer<Tx[]>({ module: "account", action: "txlist", address: addr, sort: "desc", page: "1", offset: "1000" }, 15_000)) ?? [];
+  const txs = await walletTxs(addr);
   const creations = txs.filter((t) => t.isError !== "1" && t.from?.toLowerCase() === addr && (
     (t.to?.toLowerCase() === LAUNCHPAD_FACTORY && t.input?.startsWith(CREATE_SELECTOR)) || (!t.to && t.contractAddress)
   ));

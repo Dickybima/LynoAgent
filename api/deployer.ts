@@ -18,6 +18,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   } catch (err) {
     console.error("[lyno] deployer failed:", err);
     res.writeHead(502, { ...headers, "cache-control": "no-store" });
-    res.end(JSON.stringify({ error: "Couldn't read this wallet's history on Elysium right now." }));
+    res.end(JSON.stringify({ error: `Couldn't read this wallet's history on Elysium right now. ${(err as Error).message ?? ""}`.trim() }));
   }
 }
