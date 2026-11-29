@@ -47,6 +47,7 @@
   #shareIntro .halo, #shareOutro .halo, #sigIntro .halo, #sigOutro .halo { left: 1180px; top: 200px; } #shareIntro .logo, #shareOutro .logo, #sigIntro .logo, #sigOutro .logo { left: 1200px; top: 220px; }
   #rwaIntro .halo, #rwaOutro .halo { left: 1180px; top: 200px; } #rwaIntro .logo, #rwaOutro .logo { left: 1200px; top: 220px; }
   #depIntro .halo, #depOutro .halo { left: 1180px; top: 200px; } #depIntro .logo, #depOutro .logo { left: 1200px; top: 220px; }
+  #ppIntro .halo, #ppOutro .halo { left: 1180px; top: 200px; } #ppIntro .logo, #ppOutro .logo { left: 1200px; top: 220px; }
 </style></head>
 <body>
   <div id="dots" class="abs"></div>
@@ -259,6 +260,32 @@
     </div>
   </div>
 
+  <div class="scene" id="ppIntro">
+    <div class="halo abs"></div><img class="logo abs" src="logo.webp">
+    <div class="copy abs" style="left:150px; top:230px; width:1100px;">
+      <div class="kicker"><i></i>NEW ON LYNO · PERPS</div>
+      <h1 style="margin-top:28px; font-size:116px; line-height:1.02; letter-spacing:-0.02em;">Long or short.<br><span class="grad">Right from Lyno.</span></h1>
+      <div class="up-list">
+        <div><b>01</b>Leverage on Hyperliquid perps, live markets</div>
+        <div><b>02</b>Signed in your wallet, sent straight to Hyperliquid</div>
+        <div><b>03</b>Non-custodial. No extra fee from Lyno</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene" id="ppOutro">
+    <div class="halo abs"></div><img class="logo abs" src="logo.webp">
+    <div class="copy abs" style="left:150px; top:250px; width:1100px;">
+      <div class="kicker"><i></i>YOUR WALLET, YOUR FUNDS</div>
+      <h2 style="margin-top:28px; font-size:104px; line-height:1.04; letter-spacing:-0.02em;">Trade perps.<br><span class="grad">Keep your keys.</span></h2>
+      <div class="links" style="margin-top:46px; display:grid; gap:18px; font:600 36px 'JetBrains Mono';">
+        <div><span class="lbl">TRADE</span>www.lynoagent.com/perps</div>
+        <div><span class="lbl">VIA</span>Hyperliquid perps</div>
+        <div><span class="lbl">FOLLOW</span>@Lyno_Agent</div>
+      </div>
+    </div>
+  </div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -283,7 +310,7 @@ window.render = function (t, scene, dur) {
     show(sc.querySelector(".head"), p(t, 0.2));
     ["s1", "s2", "s3"].forEach((id, i) => show($(id), p(t, 1.0 + i * 1.3, 0.7), 40));
   }
-  if (["upIntro", "upOutro", "feedIntro", "feedOutro", "shareIntro", "shareOutro", "sigIntro", "sigOutro", "rwaIntro", "rwaOutro", "depIntro", "depOutro"].includes(scene)) {
+  if (["upIntro", "upOutro", "feedIntro", "feedOutro", "shareIntro", "shareOutro", "sigIntro", "sigOutro", "rwaIntro", "rwaOutro", "depIntro", "depOutro", "ppIntro", "ppOutro"].includes(scene)) {
     const c = sc.querySelector(".copy").children;
     [...c].forEach((el, i) => show(el, p(t, 0.2 + i * 0.3)));
     sc.querySelectorAll(".up-list > div").forEach((el, i) => show(el, p(t, 1.1 + i * 0.25), 20));
