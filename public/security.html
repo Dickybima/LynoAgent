@@ -46,6 +46,7 @@
         </div>
       </div>
       <a class="nav-link" href="signals.html">SIGNALS</a>
+      <a class="nav-link perps" href="perps.html">PERPS</a>
       <div class="dd">
         <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-product">PRODUCT</button>
         <div class="dd-menu" id="dd-product">
@@ -90,12 +91,17 @@
         <article class="card sec" id="read-only">
           <div class="icon">◇</div>
           <h3>Read-only by design</h3>
-          <p>Lyno only reads public chain and market data. It never asks you to connect a wallet, never signs anything and never sends a transaction.</p>
+          <p>The scanner, Signals, RWA &amp; Stables, Deployer check and the MCP endpoint only read public chain and market data. They never ask for a wallet, never sign anything and never send a transaction.</p>
         </article>
         <article class="card sec" id="keys">
           <div class="icon">⌁</div>
           <h3>No keys, no accounts</h3>
-          <p>The scanner and the hosted MCP endpoint need no sign-up, no API key and no wallet. Paste a contract address or a URL and go.</p>
+          <p>The scanner and the hosted MCP endpoint need no sign-up, no API key and no wallet. Paste a contract address or a URL and go. The only page that uses a wallet is <a href="perps.html">Perps</a>, and only when you choose to trade.</p>
+        </article>
+        <article class="card sec" id="perps">
+          <div class="icon">⇅</div>
+          <h3>Perps: your wallet, your funds</h3>
+          <p>Perps orders are signed in your browser and sent straight to Hyperliquid. Your wallet approves a trading key that lives only in this browser: it can place and close orders, but Hyperliquid never lets it withdraw. Lyno has no servers in that path and never holds keys or funds. Revoke the key any time on Hyperliquid (API wallets).</p>
         </article>
         <article class="card sec" id="data">
           <div class="icon">◈</div>
@@ -120,6 +126,7 @@
         <li><b>Unverified contracts can hide things.</b> Many Elysium tokens are launchpad clones with unverified source. Lyno flags it, but can't read mint or fee logic it can't see.</li>
         <li><b>Third-party data can lag.</b> Prices, liquidity and security flags come from DexScreener, GoPlus, RugCheck and the Elysium explorer. If a source is slow or down, that part of the report is skipped — check the <a href="status.html">status page</a>.</li>
         <li><b>Holder counts stop at 1,000+.</b> On Elysium, Lyno reads the first 1,000 holders to keep scans fast.</li>
+        <li><b>Leverage can wipe out your margin.</b> Perps trades are real and run on Hyperliquid. Liquidation, funding and fills follow Hyperliquid's rules; the liquidation estimate on Lyno is approximate. Not available where Hyperliquid's terms or local law forbid it.</li>
         <li><b>The verdict is a heuristic.</b> Low / medium / high comes from the red flags Lyno can see. It is not an audit and not financial advice — verify before you ape.</li>
       </ul>
     </section>

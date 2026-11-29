@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perps — Lyno</title>
+  <meta name="description" content="Long or short with leverage on Hyperliquid, straight from Lyno. Non-custodial: orders are signed in your wallet and go directly to Hyperliquid." />
+  <meta name="theme-color" content="#02060a" />
+  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+  <link rel="canonical" href="https://www.lynoagent.com/perps" />
+  <meta property="og:url" content="https://www.lynoagent.com/perps" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@Lyno_Agent" />
+  <meta property="og:title" content="Lyno Agent" />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
+  <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
+  <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="index.html" aria-label="Lyno Agent home">
+      <img src="assets/favicon-64.png" alt="" width="32" height="32" />
+      <span>LYNO <b>AGENT</b></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="menu" aria-label="Main">
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-agent">AGENT</button>
+        <div class="dd-menu" id="dd-agent">
+          <a href="agent.html">Scan a token</a>
+          <a href="new.html">New on Elysium</a>
+          <a href="rwa.html">RWA &amp; Stables</a>
+          <a href="deployer.html">Deployer check</a>
+          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="status.html">Network status</a>
+        </div>
+      </div>
+      <a class="nav-link" href="signals.html">SIGNALS</a>
+      <a class="nav-link perps active" href="perps.html" aria-current="page">PERPS</a>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-product">PRODUCT</button>
+        <div class="dd-menu" id="dd-product">
+          <a href="how-it-works.html">How it works</a>
+          <a href="tools.html" aria-current="page">Tools</a>
+          <a href="playground.html#try">Playground</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-clients">CLIENTS</button>
+        <div class="dd-menu" id="dd-clients">
+          <a href="playground.html#connect">Claude</a>
+          <a href="playground.html#connect">Claude Code</a>
+          <a href="playground.html#connect">Cursor &amp; VS Code</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-security">SECURITY</button>
+        <div class="dd-menu" id="dd-security">
+          <a href="tools.html" aria-current="page">Read-only checks</a>
+          <a href="security.html#keys">No keys needed</a>
+          <a href="security.html#limits">Known limits</a>
+        </div>
+      </div>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-build">BUILD</button>
+        <div class="dd-menu" id="dd-build">
+          <a href="install.html">Install locally</a>
+          <a href="install.html">Configuration</a>
+          <a href="playground.html#connect">MCP endpoint</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section pp-section">
+      <div class="pp-top">
+        <div>
+          <h1 class="page-title">Perps</h1>
+          <p class="sub"><span class="tag-ely">REAL TRADES · NON-CUSTODIAL</span> Long or short with leverage on Hyperliquid, the chain Elysium is built on. Orders are signed in your wallet and go straight to Hyperliquid — Lyno never holds your keys or funds.</p>
+        </div>
+      </div>
+
+      <div class="perps" data-perps>
+        <div class="pp-netbar">
+          <div class="pp-net" role="group" aria-label="Network"><button type="button" data-net="mainnet">Mainnet</button><button type="button" data-net="testnet">Testnet</button></div>
+          <span class="muted">Market data and orders: Hyperliquid API</span>
+        </div>
+        <div class="pp-head"><p class="muted">Loading Hyperliquid markets…</p></div>
+
+        <div class="pp-grid">
+          <aside class="pp-markets">
+            <input id="ppSearch" type="search" placeholder="Search markets" aria-label="Search markets" autocomplete="off" />
+            <div class="pp-list"></div>
+          </aside>
+
+          <div class="pp-ticket">
+            <div class="pp-sides">
+              <button type="button" data-side="long" class="on">Long</button>
+              <button type="button" data-side="short">Short</button>
+            </div>
+            <label class="pp-label" for="ppSize">Size (USD, with leverage)</label>
+            <div class="pp-sizebox"><input id="ppSize" type="number" min="10" step="1" inputmode="decimal" placeholder="Min $10" /><span>USD</span></div>
+            <div class="pp-pcts"><button type="button" data-pct="0.25">25%</button><button type="button" data-pct="0.5">50%</button><button type="button" data-pct="0.75">75%</button><button type="button" data-pct="1">Max</button></div>
+
+            <div class="pp-levhead"><label class="pp-label" for="ppLev">Leverage</label><b class="pp-levval">3x</b></div>
+            <input id="ppLev" type="range" min="1" max="40" step="1" value="3" />
+
+            <div class="pp-opts">
+              <div class="pp-seg" role="group" aria-label="Margin mode"><button type="button" data-mode="cross" class="on">Cross</button><button type="button" data-mode="isolated">Isolated</button></div>
+              <div class="pp-seg" role="group" aria-label="Max slippage"><button type="button" data-slip="0.005">0.5%</button><button type="button" data-slip="0.01" class="on">1%</button><button type="button" data-slip="0.02">2%</button></div>
+            </div>
+
+            <div class="pp-sum"></div>
+            <button type="button" id="ppGo" class="btn pp-go long">Connect wallet</button>
+            <p class="pp-fine">Market order (immediate-or-cancel at the mid price ± slippage). Hyperliquid fees apply. Lyno adds no fee.</p>
+          </div>
+
+          <div class="pp-side">
+            <div class="pp-acct"></div>
+            <div class="pp-pos"></div>
+          </div>
+        </div>
+
+        <div class="pp-toast" hidden></div>
+
+        <div class="pp-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ppRiskTitle">
+          <div class="pp-dialog">
+            <h3 id="ppRiskTitle">Before your first trade</h3>
+            <ul>
+              <li>These are <b>real leveraged trades</b> on Hyperliquid. A small move against you can liquidate your whole margin.</li>
+              <li>Your wallet signs once to approve a trading key for this browser. It can open and close positions, but it <b>cannot withdraw</b> your funds.</li>
+              <li>Lyno is an independent interface. It doesn't hold funds, doesn't run the exchange and can't reverse trades.</li>
+              <li>Don't use it where Hyperliquid's terms or your local law don't allow derivatives trading.</li>
+              <li>Nothing on Lyno is financial advice.</li>
+            </ul>
+            <label class="pp-ack"><input type="checkbox" id="ppAck" /> I understand and accept these risks.</label>
+            <div class="pp-dbtns"><button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="button" class="btn primary" data-act="ack">Continue</button></div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="h2-small" id="how-perps">How it works</h2>
+      <div class="sg-explain">
+        <div><h3>1 · Connect</h3><p>Connect the wallet you use on Hyperliquid (MetaMask, Rabby…). You need USDC deposited on Hyperliquid — deposits and withdrawals stay on Hyperliquid's own site.</p></div>
+        <div><h3>2 · Enable trading</h3><p>Sign once to approve a trading key that lives only in this browser. It can trade but can never withdraw. Remove it any time under API wallets on Hyperliquid.</p></div>
+        <div><h3>3 · Long or short</h3><p>Pick a market, size and leverage. Orders go straight from your browser to Hyperliquid and fill at market. Close from the positions list.</p></div>
+      </div>
+      <p class="note">Leveraged trading is high risk. Fills, funding and liquidations follow Hyperliquid's rules. Lyno shows Hyperliquid data as-is and adds no fee. Not financial advice. See <a href="security.html#perps">how your funds stay yours</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/favicon-64.png" alt="" width="24" height="24" />
+    <span>Lyno Agent · MIT License · built on the Model Context Protocol</span>
+    <a class="x-link" href="https://x.com/Lyno_Agent" target="_blank" rel="noopener noreferrer" aria-label="Lyno Agent on X" title="@Lyno_Agent on X" data-x-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+  </footer>
+
+  <script src="main.js"></script>
+  <script src="vendor/ethers-6.13.4.umd.min.js"></script>
+  <script src="vendor/msgpack-2.8.0.min.js"></script>
+  <script src="perps-core.js"></script>
+  <script src="perps.js"></script>
+</body>
+</html>
