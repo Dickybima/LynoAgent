@@ -57,6 +57,7 @@ Holders: 53
 24h volume: $44.5K
 No owner function. Deployer holds 0.19%.
 
+Buybacks and burns will continue.
 We keep building. Stay tuned.
 
 CA: 0x668bd3bb912cf69e8b6f747676901f3daa43b7ef
