@@ -5,7 +5,7 @@ Keep the risk line in: this is leverage with real money.
 
 ## Main post (English)
 
-Lyno now trades.
+Big update: Lyno now trades.
 
 Introducing Perps: long or short with leverage on Hyperliquid, right from Lyno.
 
@@ -59,7 +59,7 @@ $LYNO on Elysium
 
 ## Short version (single post)
 
-New on Lyno: Perps.
+Big update on Lyno: Perps.
 
 Long or short with leverage on Hyperliquid, from the same site you scan with. Non-custodial, no extra fee.
 
@@ -69,7 +69,7 @@ High risk. Not financial advice.
 
 ## Versi Bahasa Indonesia (post utama)
 
-Lyno sekarang bisa trading.
+Update besar: Lyno sekarang bisa trading.
 
 Memperkenalkan Perps: long atau short dengan leverage di Hyperliquid, langsung dari Lyno.
 
