@@ -188,12 +188,12 @@ const FPS = 30;
 
   // ---------- 6 · non-custodial ----------
   await caption("5", "Signed in your wallet, sent straight to Hyperliquid");
-  await page.evaluate(() => (document.querySelector(".pp-modal").hidden = false));
+  await page.evaluate(() => (document.querySelector(".pp-risk").hidden = false));
   await shot();
   const [kx, ky] = await center(".pp-dialog li:nth-child(2)");
   await moveTo(kx, ky, 24);
   await hold(2.4);
-  await page.evaluate(() => (document.querySelector(".pp-modal").hidden = true));
+  await page.evaluate(() => (document.querySelector(".pp-risk").hidden = true));
   await shot();
 
   // ---------- 7 · how it works ----------

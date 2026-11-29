@@ -13,6 +13,73 @@
   };
   const MIN_ORDER_USD = 10; // Hyperliquid's minimum order value
 
+  // ---------------------------------------------------------------- wallets (EIP-6963 discovery)
+  // Every modern wallet extension announces itself; we list them all instead of grabbing window.ethereum.
+  const wallets = new Map(); // rdns -> { info: { name, icon, rdns }, provider }
+  window.addEventListener("eip6963:announceProvider", (e) => {
+    const d = e.detail;
+    if (!d?.info?.rdns || !d.provider) return;
+    wallets.set(d.info.rdns, d);
+    if (!$(".pp-wallets").hidden) renderWallets();
+  });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let provider = null, walletInfo = null;
+  const listened = new WeakSet();
+
+  function walletList() {
+    const list = [...wallets.values()];
+    // Older wallets only inject window.ethereum: offer it as "Browser wallet" when nothing announced itself.
+    if (!list.length && window.ethereum) list.push({ info: { rdns: "injected", name: window.ethereum.isMetaMask ? "MetaMask" : "Browser wallet", icon: "" }, provider: window.ethereum });
+    return list;
+  }
+  const safeIcon = (icon) => (/^data:image\/(png|svg\+xml|webp|jpeg|gif);/i.test(icon || "") ? icon : "");
+
+  function renderWallets() {
+    const here = encodeURIComponent(location.href);
+    const hostPath = location.host + location.pathname + location.search;
+    const list = walletList();
+    $(".pp-wlist").innerHTML = list.length
+      ? list.map((w) => `<button type="button" class="pp-wbtn" data-wallet="${esc(w.info.rdns)}">
+          ${safeIcon(w.info.icon) ? `<img src="${esc(w.info.icon)}" alt="" width="32" height="32">` : `<span class="pp-wicon">${esc((w.info.name || "?").slice(0, 1))}</span>`}
+          <b>${esc(w.info.name)}</b><span>Detected</span></button>`).join("")
+      : `<p class="muted pp-wnone">No wallet found in this browser.</p>`;
+    $(".pp-wmore").innerHTML = isMobile
+      ? `<h4>Open Lyno in your wallet app</h4>
+         <div class="pp-wlinks">
+           <a href="https://metamask.app.link/dapp/${esc(hostPath)}">MetaMask</a>
+           <a href="https://link.trustwallet.com/open_url?coin_id=60&url=${here}">Trust Wallet</a>
+           <a href="okx://wallet/dapp/url?dappUrl=${here}">OKX Wallet</a>
+           <a href="https://go.cb-w.com/dapp?cb_url=${here}">Coinbase Wallet</a>
+         </div>`
+      : `<h4>${list.length ? "Other wallets" : "Get a wallet"}</h4>
+         <div class="pp-wlinks">
+           <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer">MetaMask</a>
+           <a href="https://rabby.io/" target="_blank" rel="noopener noreferrer">Rabby</a>
+           <a href="https://www.okx.com/web3" target="_blank" rel="noopener noreferrer">OKX Wallet</a>
+           <a href="https://www.coinbase.com/wallet" target="_blank" rel="noopener noreferrer">Coinbase Wallet</a>
+         </div>`;
+  }
+  function openPicker() {
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+    renderWallets();
+    $(".pp-wallets").hidden = false;
+  }
+
+  function useWallet(w) {
+    provider = w.provider;
+    walletInfo = w.info;
+    if (!listened.has(provider) && provider.on) {
+      listened.add(provider);
+      provider.on("accountsChanged", (a) => {
+        if (provider !== w.provider) return;
+        state.user = a[0] ? ethers.getAddress(a[0]) : null;
+        loadAccount(); renderTicket();
+      });
+      provider.on("chainChanged", (c) => { if (provider === w.provider) state.chainId = c; });
+    }
+  }
+
   const state = {
     net: store.get("lyno.perps.net") === "testnet" ? "testnet" : "mainnet",
     markets: [], coin: new URLSearchParams(location.search).get("coin")?.toUpperCase() || "HYPE",
@@ -106,8 +173,7 @@
     const btn = $("#ppGo");
     btn.className = `btn pp-go ${state.side}`;
     btn.disabled = state.busy;
-    if (!window.ethereum) btn.textContent = "Install a wallet to trade";
-    else if (!state.user) btn.textContent = "Connect wallet";
+    if (!state.user) btn.textContent = "Connect wallet";
     else if (!agentWallet()) btn.textContent = "Enable trading";
     else btn.textContent = `${state.side === "long" ? "Long" : "Short"} ${m.coin} · ${state.lev}x`;
   }
@@ -126,7 +192,8 @@
   function renderAccount() {
     const box = $(".pp-acct");
     if (!state.user) {
-      box.innerHTML = `<p class="muted">${window.ethereum ? "Connect a wallet that has a Hyperliquid account." : "No wallet found in this browser. Install MetaMask or Rabby to trade."}</p>`;
+      box.innerHTML = `<p class="muted">Connect the wallet you use on Hyperliquid — MetaMask, Rabby, OKX, Coinbase Wallet and others.</p>
+        <button type="button" class="btn ghost pp-wopen" data-act="pick">Connect wallet</button>`;
       $(".pp-pos").innerHTML = "";
       return;
     }
@@ -134,7 +201,7 @@
     const ms = a?.marginSummary;
     const value = Number(ms?.accountValue ?? 0);
     box.innerHTML = `
-      <div class="pp-who"><span class="dot-on"></span>${esc(short(state.user))}<button type="button" class="pp-link" data-act="disconnect">Disconnect</button></div>
+      <div class="pp-who">${walletInfo && safeIcon(walletInfo.icon) ? `<img src="${esc(walletInfo.icon)}" alt="" width="18" height="18">` : `<span class="dot-on"></span>`}${esc(short(state.user))}${walletInfo ? `<span class="pp-wname">${esc(walletInfo.name)}</span>` : ""}<button type="button" class="pp-link" data-act="disconnect">Disconnect</button></div>
       <div class="pp-bal">
         <div><span>Account value</span><b>${usd(value)}</b></div>
         <div><span>Available</span><b>${usd(Number(a?.withdrawable ?? 0))}</b></div>
@@ -160,12 +227,15 @@
   }
 
   // ---------------------------------------------------------------- wallet flow
-  async function connect() {
-    if (!window.ethereum) { toast("No wallet found. Install MetaMask or Rabby, then reload.", "err"); return false; }
-    const [addr] = await window.ethereum.request({ method: "eth_requestAccounts" });
+  async function connect(w) {
+    useWallet(w);
+    const [addr] = await provider.request({ method: "eth_requestAccounts" });
     state.user = ethers.getAddress(addr);
-    state.chainId = await window.ethereum.request({ method: "eth_chainId" });
+    state.chainId = await provider.request({ method: "eth_chainId" });
     store.set("lyno.perps.user", state.user);
+    store.set("lyno.perps.wallet", w.info.rdns);
+    $(".pp-wallets").hidden = true;
+    toast(`Connected with ${esc(w.info.name)}.`, "ok");
     await loadAccount();
     renderTicket();
     return true;
@@ -174,9 +244,9 @@
   async function enableTrading() {
     if (!acknowledged()) return false;
     const agent = ethers.Wallet.createRandom();
-    state.chainId = await window.ethereum.request({ method: "eth_chainId" });
+    state.chainId = await provider.request({ method: "eth_chainId" });
     toast("Confirm in your wallet: this approves a trading key for this browser. It can place orders, but can never withdraw your funds.");
-    await HL.approveAgent(window.ethereum, state.user, state.net, agent.address, state.chainId, "Lyno");
+    await HL.approveAgent(provider, state.user, state.net, agent.address, state.chainId, "Lyno");
     store.set(agentKey(), agent.privateKey);
     toast("Trading enabled on this device.", "ok");
     renderAccount();
@@ -186,7 +256,7 @@
 
   function acknowledged() {
     if (store.get("lyno.perps.ack") === "1") return true;
-    $(".pp-modal").hidden = false;
+    $(".pp-risk").hidden = false;
     return false;
   }
 
@@ -232,8 +302,7 @@
   async function go() {
     if (state.busy) return;
     try {
-      if (!window.ethereum) { toast("No wallet found. Install MetaMask or Rabby, then reload.", "err"); return; }
-      if (!state.user) { await connect(); return; }
+      if (!state.user || !provider) { openPicker(); return; }
       if (!agentWallet()) { await enableTrading(); return; }
       if (!acknowledged()) return;
       await placeOrder();
@@ -266,30 +335,36 @@
       loadMarkets(); loadAccount();
     }
     else if (t.dataset.close) closePosition(t.dataset.close, Number(t.dataset.sz), t.dataset.long === "true");
-    else if (t.dataset.act === "disconnect") { state.user = null; state.account = null; store.del("lyno.perps.user"); renderAccount(); renderTicket(); }
+    else if (t.dataset.act === "disconnect") { state.user = null; state.account = null; provider = null; walletInfo = null; store.del("lyno.perps.user"); store.del("lyno.perps.wallet"); renderAccount(); renderTicket(); }
+    else if (t.dataset.act === "pick") openPicker();
+    else if (t.dataset.act === "wclose") $(".pp-wallets").hidden = true;
+    else if (t.dataset.wallet) {
+      const w = walletList().find((x) => x.info.rdns === t.dataset.wallet);
+      if (w) connect(w).catch((e) => toast(friendly(e), "err"));
+    }
     else if (t.dataset.act === "forget") { store.del(agentKey()); toast("Trading key removed from this browser. To revoke it fully, remove the “Lyno” API wallet on Hyperliquid."); renderAccount(); renderTicket(); }
     else if (t.dataset.act === "ack") {
       if (!$("#ppAck").checked) { toast("Tick the box to confirm you understand the risks.", "err"); return; }
-      store.set("lyno.perps.ack", "1"); $(".pp-modal").hidden = true; go();
+      store.set("lyno.perps.ack", "1"); $(".pp-risk").hidden = true; go();
     }
-    else if (t.dataset.act === "cancel") $(".pp-modal").hidden = true;
+    else if (t.dataset.act === "cancel") $(".pp-risk").hidden = true;
     else if (t.id === "ppGo") go();
   });
   $("#ppLev").addEventListener("input", (e) => { state.lev = Number(e.target.value); renderTicket(); });
   $("#ppSize").addEventListener("input", renderTicket);
   $("#ppSearch").addEventListener("input", (e) => { state.filter = e.target.value; renderMarkets(); });
-  window.ethereum?.on?.("accountsChanged", (a) => { state.user = a[0] ? ethers.getAddress(a[0]) : null; loadAccount(); renderTicket(); });
-  window.ethereum?.on?.("chainChanged", (c) => { state.chainId = c; });
+  $(".pp-wallets").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
 
   // ---------------------------------------------------------------- start
   root.querySelectorAll("[data-net]").forEach((b) => b.classList.toggle("on", b.dataset.net === state.net));
   const remembered = store.get("lyno.perps.user");
   (async () => {
     await loadMarkets();
-    if (remembered && window.ethereum) {
+    const w = walletList().find((x) => x.info.rdns === store.get("lyno.perps.wallet"));
+    if (remembered && w) {
       try {
-        const accts = await window.ethereum.request({ method: "eth_accounts" });
-        if (accts.map((x) => x.toLowerCase()).includes(remembered.toLowerCase())) state.user = ethers.getAddress(remembered);
+        const accts = await w.provider.request({ method: "eth_accounts" });
+        if (accts.map((x) => x.toLowerCase()).includes(remembered.toLowerCase())) { useWallet(w); state.user = ethers.getAddress(remembered); }
       } catch { /* wallet locked */ }
     }
     await loadAccount();

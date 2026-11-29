@@ -134,7 +134,16 @@
 
         <div class="pp-toast" hidden></div>
 
-        <div class="pp-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ppRiskTitle">
+        <div class="pp-wallets pp-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ppWTitle">
+          <div class="pp-dialog pp-wdialog">
+            <div class="pp-whead"><h3 id="ppWTitle">Connect a wallet</h3><button type="button" class="pp-x" data-act="wclose" aria-label="Close">×</button></div>
+            <p class="muted">Use the wallet that holds your Hyperliquid account. Lyno never sees your keys.</p>
+            <div class="pp-wlist"></div>
+            <div class="pp-wmore"></div>
+          </div>
+        </div>
+
+        <div class="pp-modal pp-risk" hidden role="dialog" aria-modal="true" aria-labelledby="ppRiskTitle">
           <div class="pp-dialog">
             <h3 id="ppRiskTitle">Before your first trade</h3>
             <ul>

@@ -691,3 +691,25 @@ button.btn.ghost:hover { color: var(--cyan); }
   .reg-how { grid-column: 1 / -1; grid-row: 2; }
   .reg-row .fd-actions { grid-column: 1 / -1; }
 }
+
+/* Perps: wallet picker */
+.pp-wdialog { width: min(440px, 100%); }
+.pp-whead { display: flex; align-items: center; justify-content: space-between; }
+.pp-whead h3 { margin: 0; }
+.pp-x { border: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+.pp-x:hover { color: var(--text); }
+.pp-wdialog > p { margin: 8px 0 16px; font-size: 0.88rem; }
+.pp-wlist { display: grid; gap: 8px; }
+.pp-wbtn { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, 0.35); color: var(--text); font: 600 0.98rem var(--sans); text-align: left; cursor: pointer; }
+.pp-wbtn:hover { border-color: var(--cyan); background: rgba(34, 229, 255, 0.07); }
+.pp-wbtn img { width: 32px; height: 32px; border-radius: 8px; }
+.pp-wbtn span:last-child { font: 600 0.68rem var(--mono); letter-spacing: 0.1em; color: var(--green); text-transform: uppercase; }
+.pp-wicon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: rgba(34, 229, 255, 0.12); color: var(--cyan); font-weight: 700; }
+.pp-wnone { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+.pp-wmore h4 { margin: 18px 0 8px; font: 600 0.7rem var(--mono); letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.pp-wlinks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pp-wlinks a { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 0.9rem; text-align: center; }
+.pp-wlinks a:hover { border-color: var(--cyan); color: var(--cyan); }
+.pp-who img { border-radius: 4px; }
+.pp-wname { font: 0.72rem var(--sans); color: var(--muted); }
+.pp-wopen { margin: 0; align-self: flex-start; cursor: pointer; }
