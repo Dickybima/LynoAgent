@@ -45,6 +45,22 @@ No owner function. Deployer holds 0.19%.
 
 CA: 0x668bd3bb912cf69e8b6f747676901f3daa43b7ef
 
+## With the numbers + we keep building (posted with `lyno-numbers.png`)
+
+$LYNO on Elysium, by the numbers:
+
+Launched via @MontraXYZ, Uniswap v4 pool LYNO/HYPE
+DEX paid on DexScreener
+Supply: 1,000,000,000
+Burned: 17,134,752 (1.71%)
+Holders: 53
+24h volume: $44.5K
+No owner function. Deployer holds 0.19%.
+
+We keep building. Stay tuned.
+
+CA: 0x668bd3bb912cf69e8b6f747676901f3daa43b7ef
+
 ## Thread
 
 1/
