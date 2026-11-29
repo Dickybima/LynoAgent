@@ -86,6 +86,39 @@ We keep building.
 
 www.lynoagent.com
 
+## Teasers: big update coming today
+
+A)
+Big update coming to Lyno today.
+
+Stay tuned.
+
+B)
+Something new lands on Lyno today.
+
+Built for Elysium. Read from the chain.
+
+Stay tuned.
+
+C)
+Today, Lyno gets bigger.
+
+New update dropping later today on www.lynoagent.com
+
+Stay tuned.
+
+D)
+Heads up, Elysium.
+
+A big Lyno update ships today. We keep building.
+
+Stay tuned.
+
+Versi Bahasa Indonesia:
+Pembaruan besar Lyno hadir hari ini.
+
+Tetap pantau.
+
 ## Versi Bahasa Indonesia (post utama)
 
 Update besar di Lyno.
