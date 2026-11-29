@@ -21,7 +21,7 @@
 |---|---|
 | Workspace | `list_directory`, `read_file`, `write_file`, `search_files` (locked to `LYNO_WORKSPACE`) |
 | Web | `fetch_url` (HTML → text) |
-| Crypto | `token_info` (token details + risk checks by contract address), `elysium_signals` (what's moving on Elysium now + rug-risk patterns), `elysium_rwa` (stablecoin peg monitor, verified Elysium assets, copycats of real assets) |
+| Crypto | `token_info` (token details + risk checks by contract address), `elysium_signals` (what's moving on Elysium now + rug-risk patterns), `elysium_rwa` (stablecoin peg monitor, verified Elysium assets, copycats of real assets), `deployer_history` (every token a wallet launched and how each ended) |
 | Memory | `remember`, `recall`, `forget` (stored in `~/.lyno-agent/memory.json`) |
 | Utilities | `calculate` (no `eval`), `get_time`, `hash_text`, `generate_uuid`, `lyno_status` |
 
@@ -62,7 +62,7 @@ https://www.lynoagent.com/mcp
 - **Try it in the browser:** [www.lynoagent.com/playground](https://www.lynoagent.com/playground)
 - **Scan a token:** [www.lynoagent.com/agent](https://www.lynoagent.com/agent)
 
-The hosted endpoint is stateless and runs the web, crypto and utility tools only (`token_info`, `elysium_signals`, `elysium_rwa`, `fetch_url`, `calculate`, `get_time`, `hash_text`, `generate_uuid`, `lyno_status`). `fetch_url` refuses private and local network addresses there. File and memory tools need your machine, so install locally for those.
+The hosted endpoint is stateless and runs the web, crypto and utility tools only (`token_info`, `elysium_signals`, `elysium_rwa`, `deployer_history`, `fetch_url`, `calculate`, `get_time`, `hash_text`, `generate_uuid`, `lyno_status`). `fetch_url` refuses private and local network addresses there. File and memory tools need your machine, so install locally for those.
 
 ## Getting started (local)
 

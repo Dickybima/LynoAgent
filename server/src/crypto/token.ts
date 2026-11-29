@@ -5,6 +5,7 @@
  */
 
 import { ELYSIUM, lookupElysium, type ElysiumReport } from "./elysium.js";
+import { deployerHistory, type DeployerReport } from "./deployer.js";
 import { BRIDGE_FACTORY, pegStatus, registryByAddress, usesProtectedName, type RegistryAsset } from "./rwa.js";
 
 const UA = { "user-agent": "LynoAgent/1.0 (+https://www.lynoagent.com)", accept: "application/json" };
@@ -136,6 +137,8 @@ export interface TokenReport {
   verifiedAsset?: Pick<RegistryAsset, "symbol" | "name" | "kind" | "peg" | "verifiedBy" | "note">;
   /** Deployed by the official Elysium bridge factory (canonical bridged token from HyperEVM) */
   bridged?: boolean;
+  /** Track record of the wallet that deployed this token (Elysium) */
+  deployer?: Pick<DeployerReport, "address" | "totalLaunches" | "counts" | "last24h" | "last7d" | "deadRate" | "rating" | "summary">;
   elysium?: Pick<ElysiumReport,
     "verified" | "isClone" | "implementation" | "implementationVerified" | "proxy" | "owner" | "creator" | "factory" |
     "createdAt" | "liquidityPercent" | "burnedPercent" | "creatorPercent" | "sourceFlags" | "holderCountCapped" | "topHolders">;
@@ -157,9 +160,19 @@ export async function lookupToken(address: string): Promise<TokenReport> {
   const report: TokenReport = { found: false, address, security: {}, links: [], risks: [], verdict: "unknown", sources: [] };
 
   // 1) Market data (DexScreener) and Elysium on-chain data in parallel. Elysium has priority.
+  const elyP = isEvm ? lookupElysium(address) : Promise.resolve(null);
+  // The deployer's track record only needs the creator, so it starts as soon as the Elysium lookup lands.
+  // Bridge tokens are skipped (their "deployer" is bridge infrastructure), and it never holds up a scan for long.
+  const depP = elyP.then((e) => {
+    if (!e?.found || !e.creator || (e.factory ?? "").toLowerCase() === BRIDGE_FACTORY || registryByAddress.has(address.toLowerCase())) return null;
+    return Promise.race([
+      deployerHistory(e.creator, { limit: 16 }).catch(() => null),
+      new Promise<null>((r) => setTimeout(() => r(null), 12_000)),
+    ]);
+  });
   const [ds, ely] = await Promise.all([
     getJson<{ pairs: DsPair[] | null }>(`https://api.dexscreener.com/latest/dex/tokens/${address}`),
-    isEvm ? lookupElysium(address) : Promise.resolve(null),
+    elyP,
   ]);
   const allPairs = ds?.pairs ?? [];
   const onElysium = !!ely?.found || allPairs.some((p) => p.chainId === ELYSIUM.slug);
@@ -213,6 +226,8 @@ export async function lookupToken(address: string): Promise<TokenReport> {
   // 2) Security
   if (chain === ELYSIUM.slug && ely?.found) {
     applyElysium(report, ely);
+    const dep = await depP;
+    if (dep) applyDeployer(report, dep);
   } else if (chain === ELYSIUM.slug) {
     report.risks.push({ level: "info", text: "Elysium explorer data is unavailable right now — on-chain checks skipped." });
   } else if (chain === "solana") {
@@ -365,6 +380,25 @@ export function hasLookalikeChars(s: string): boolean {
   return /[A-Za-z]/.test(s) && /[Ͱ-ϿЀ-ӿ]/.test(s);
 }
 
+function applyDeployer(report: TokenReport, d: DeployerReport) {
+  report.deployer = {
+    address: d.address, totalLaunches: d.totalLaunches, counts: d.counts, last24h: d.last24h, last7d: d.last7d,
+    deadRate: d.deadRate, rating: d.rating, summary: d.summary,
+  };
+  const others = d.totalLaunches - 1;
+  if (d.rating === "serial-dead") {
+    report.risks.push({ level: "danger", text: `Serial launcher: this deployer has launched ${d.totalLaunches} tokens, and most of the older ones are dead or never traded.` });
+  } else if (d.rating === "serial") {
+    report.risks.push({ level: "warn", text: `Serial launcher: ${d.totalLaunches} tokens from this deployer${d.last24h ? ` (${d.last24h} in the last 24h)` : ""}.` });
+  } else if (d.rating === "mixed") {
+    report.risks.push({ level: "warn", text: `Deployer track record: ${d.summary}` });
+  } else if (d.rating === "new") {
+    report.risks.push({ level: "info", text: "First token from this deployer wallet — no track record yet." });
+  } else if (others > 0) {
+    report.risks.push({ level: "info", text: `Deployer has launched ${others} other token${others === 1 ? "" : "s"}; no pattern of dead launches.` });
+  }
+}
+
 function applyElysium(report: TokenReport, e: ElysiumReport) {
   report.sources.push("Elysium explorer");
   report.found = true;
@@ -449,6 +483,7 @@ function elysiumLines(r: TokenReport): string[] {
     ...(r.verifiedAsset ? [`- Verified asset: ${r.verifiedAsset.name} — ${r.verifiedAsset.verifiedBy}`] : r.bridged ? ["- Canonical bridged token (official Elysium bridge)"] : []),
     `- Verified source: ${yn(r.security.openSource)}${e.isClone ? " (launchpad clone)" : ""} · Proxy: ${yn(e.proxy)} · Owner: ${r.security.ownerStatus ?? "—"}`,
     `- Deployer: ${short(e.creator)}${e.factory ? ` via factory ${short(e.factory)}` : ""}${e.createdAt ? ` · deployed ${formatAge(e.createdAt)} ago` : ""}`,
+    ...(r.deployer ? [`- Deployer track record: ${r.deployer.summary} [Full history](https://www.lynoagent.com/deployer?address=${r.deployer.address})`] : []),
     ...(e.sourceFlags.length ? [`- Contract powers: ${e.sourceFlags.join("; ")}`] : []),
     "- Honeypot/tax simulation: not available on Elysium yet",
   ];

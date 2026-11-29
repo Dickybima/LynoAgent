@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { detectAddresses, formatReport, lookupToken } from "../crypto/token.js";
 import { elysiumSignals } from "../crypto/signals.js";
 import { rwaOverview } from "../crypto/rwa.js";
+import { deployerFor } from "../crypto/deployer.js";
 import { fail, safe, text } from "../util.js";
 
 export function registerCryptoTools(server: McpServer) {
@@ -100,6 +101,38 @@ export function registerCryptoTools(server: McpServer) {
       lines.push("", d.copycats.length ? `Copycats spotted in recent launches (${d.copycats.length}):` : "No copycats spotted in recent launches.");
       for (const c of d.copycats.slice(0, 15)) lines.push(`- $${c.symbol} "${c.name}" — copies ${c.copies} · ${c.address}`);
       lines.push("", "Full board: https://www.lynoagent.com/rwa · Not financial advice.");
+      return text(lines.join("\n"));
+    }),
+  );
+
+  server.registerTool(
+    "deployer_history",
+    {
+      title: "Elysium deployer track record",
+      description:
+        "Reputation of the wallet behind a token on Elysium: how many tokens it has launched (launchpad or direct deploy), " +
+        "how fast, and what became of them (active, quiet, dead, never traded). Accepts the deployer wallet or any token " +
+        "address (its deployer is looked up). Serial launchers whose older tokens are mostly dead are a strong rug signal.",
+      inputSchema: {
+        address: z.string().regex(/^0x[a-fA-F0-9]{40}$/).describe("Deployer wallet or token contract address on Elysium"),
+        format: z.enum(["text", "json"]).default("text"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    safe(async ({ address, format }) => {
+      const d = await deployerFor(address, { limit: 40 });
+      if (format === "json") return text(JSON.stringify(d, null, 2));
+      const RATING = { clean: "CLEAN", new: "FIRST LAUNCH", mixed: "MIXED", serial: "SERIAL LAUNCHER", "serial-dead": "SERIAL LAUNCHER · MOSTLY DEAD" };
+      const lines = [
+        `Deployer ${d.address}${d.fromToken ? ` (deployer of ${d.fromToken})` : ""}`,
+        `Rating: ${RATING[d.rating]} — ${d.summary}`,
+        `Sampled ${d.launches.length} of ${d.totalLaunches} launches: ${d.counts.active} active · ${d.counts.quiet} quiet · ${d.counts.dead} dead · ${d.counts["no-market"]} never traded`,
+        "",
+      ];
+      for (const l of d.launches.slice(0, 20)) {
+        lines.push(`- $${l.symbol ?? "?"} ${l.name ? `(${l.name}) ` : ""}— ${l.status.toUpperCase()}${l.liquidityUsd ? ` · liquidity $${Math.round(l.liquidityUsd).toLocaleString("en-US")}` : ""}${l.createdAt ? ` · ${l.createdAt.slice(0, 10)}` : ""} · ${l.address}`);
+      }
+      lines.push("", `Full history: https://www.lynoagent.com/deployer?address=${d.address} · Not financial advice.`);
       return text(lines.join("\n"));
     }),
   );
