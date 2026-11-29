@@ -23,8 +23,65 @@ async function explorer<T>(params: Record<string, string>, ms = 10_000): Promise
   }
 }
 
+/** One JSON-RPC batch request to the Elysium node (no explorer rate limits). */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * The public node rate-limits per call, batch items included: send small chunks with a pause between them,
+ * then retry whatever came back empty once.
+ */
+async function rpcBatch<T>(calls: { method: string; params: unknown[] }[]): Promise<(T | null)[]> {
+  const out: (T | null)[] = new Array(calls.length).fill(null);
+  const run = async (idx: number[]) => {
+    for (let i = 0; i < idx.length; i += 10) {
+      if (i) await sleep(250);
+      const part = idx.slice(i, i + 10);
+      const res = await rpcChunk<T>(part.map((k) => calls[k]));
+      part.forEach((k, j) => { if (res[j] !== null) out[k] = res[j]; });
+    }
+  };
+  await run(calls.map((_, i) => i));
+  const missing = out.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
+  if (missing.length) { await sleep(900); await run(missing); }
+  return out;
+}
+
+async function rpcChunk<T>(calls: { method: string; params: unknown[] }[], ms = 10_000): Promise<(T | null)[]> {
+  if (!calls.length) return [];
+  try {
+    const res = await fetch(ELYSIUM.rpc, {
+      method: "POST",
+      headers: { ...UA, "content-type": "application/json" },
+      body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: "2.0", id: i, ...c }))),
+      signal: AbortSignal.timeout(ms),
+    });
+    const out = (await res.json()) as { id: number; result?: T; error?: unknown }[];
+    const byId = new Map((Array.isArray(out) ? out : []).map((r) => [r.id, r.error ? null : r.result ?? null]));
+    return calls.map((_, i) => byId.get(i) ?? null);
+  } catch {
+    return calls.map(() => null);
+  }
+}
+
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const ZERO_TOPIC = /^0x0{64}$/;
+
+/** Decode an ABI-encoded string return value (or a bytes32 one). */
+function abiString(hex?: string | null): string | undefined {
+  if (!hex || hex === "0x") return undefined;
+  const h = hex.slice(2);
+  try {
+    if (h.length >= 128) {
+      const len = parseInt(h.slice(64, 128), 16);
+      if (len > 0 && len < 200) return Buffer.from(h.slice(128, 128 + len * 2), "hex").toString("utf8");
+    }
+    return Buffer.from(h.slice(0, 64), "hex").toString("utf8").replace(/\0+$/, "") || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 interface Tx { hash: string; to?: string; from?: string; input?: string; contractAddress?: string; timeStamp?: string; isError?: string }
-interface InternalTx { type?: string; contractAddress?: string }
 interface DsPair {
   baseToken: { address: string; symbol: string; name: string };
   priceUsd?: string; liquidity?: { usd?: number }; volume?: { h24?: number }; marketCap?: number; fdv?: number;
@@ -121,12 +178,21 @@ export async function deployerHistory(address: string, opts: { limit?: number } 
   const recent = [...newest, ...sampled];
 
   // Resolve the token each creation produced (direct deploys carry it already).
-  const resolved = await mapLimit(recent, 8, async (t) => {
+  // Launchpad creations: the new token is the contract that mints its supply (Transfer from 0x0) in that
+  // transaction's receipt — one RPC batch for all of them.
+  const receipts = await rpcBatch<{ logs?: { address: string; topics: string[] }[] }>(
+    recent.map((t) => ({ method: "eth_getTransactionReceipt", params: [t.hash] })));
+  const resolved: ({ address: string; createdAt?: string; via: "launchpad" | "direct" } | null)[] = recent.map((t, i) => {
     const createdAt = t.timeStamp ? new Date(Number(t.timeStamp) * 1000).toISOString() : undefined;
     if (!t.to && t.contractAddress) return { address: t.contractAddress.toLowerCase(), createdAt, via: "direct" as const };
-    const internal = await explorer<InternalTx[]>({ module: "account", action: "txlistinternal", txhash: t.hash });
+    const mint = receipts[i]?.logs?.find((l) => l.topics[0] === TRANSFER && ZERO_TOPIC.test(l.topics[1] ?? "") && l.address.toLowerCase() !== LAUNCHPAD_FACTORY);
+    return mint ? { address: mint.address.toLowerCase(), createdAt, via: "launchpad" as const } : null;
+  });
+  // Fallback for receipts the node didn't return: the explorer's internal-tx view, a few at a time.
+  await mapLimit(recent.map((t, i) => [t, i] as const).filter(([, i]) => !resolved[i] && !receipts[i]).slice(0, 12), 2, async ([t, i]) => {
+    const internal = await explorer<{ type?: string; contractAddress?: string }[]>({ module: "account", action: "txlistinternal", txhash: t.hash });
     const c = internal?.find((x) => x.type?.startsWith("create") && x.contractAddress);
-    return c ? { address: c.contractAddress!.toLowerCase(), createdAt, via: "launchpad" as const } : null;
+    if (c) resolved[i] = { address: c.contractAddress!.toLowerCase(), createdAt: t.timeStamp ? new Date(Number(t.timeStamp) * 1000).toISOString() : undefined, via: "launchpad" };
   });
   const found = resolved.filter((x): x is NonNullable<typeof x> => !!x);
 
@@ -156,11 +222,10 @@ export async function deployerHistory(address: string, opts: { limit?: number } 
     };
   });
 
-  // Tokens with no market at all still deserve a name: ask the explorer.
-  await mapLimit(launches.filter((l) => !l.symbol), 8, async (l) => {
-    const info = (await explorer<{ symbol?: string; tokenName?: string }[]>({ module: "token", action: "tokeninfo", contractaddress: l.address }, 6000))?.[0];
-    l.symbol = info?.symbol; l.name = info?.tokenName;
-  });
+  // Tokens with no market at all still deserve a name: symbol() straight from the contracts.
+  const unnamed = launches.filter((l) => !l.symbol);
+  const syms = await rpcBatch<string>(unnamed.map((l) => ({ method: "eth_call", params: [{ to: l.address, data: "0x95d89b41" }, "latest"] }))); // symbol()
+  unnamed.forEach((l, i) => { l.symbol = abiString(syms[i]); });
 
   const counts: Record<LaunchStatus, number> = { active: 0, quiet: 0, dead: 0, "no-market": 0 };
   for (const l of launches) counts[l.status]++;
