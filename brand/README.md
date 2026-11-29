@@ -25,6 +25,7 @@
 | `lyno-deployer.mp4` | 1920×1080, 40 s, 30 fps | Deployer check video: serial launcher wallet, dead launches, $LYNO first launch, HIGH scan (via `record-deployer.cjs`) |
 | `deployer-post.md` | — | Deployer check launch post + thread, no emoji (English and Indonesian) |
 | `big-update-post.md` | — | "Big update / we keep building" post + thread recapping Deployer check, RWA & Stables, Signals (no emoji) |
+| `elysium-dev-intro.md` | — | Introduction for the Elysium team and builders: DM, X post, dev thread, one-paragraph pitch (no emoji) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
