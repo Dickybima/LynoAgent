@@ -30,6 +30,7 @@
 | `lyno-numbers.png` | 2400×1350 (16:9) | "$LYNO by the numbers" image for the token post (rendered from `lyno-numbers.html`) |
 | `lyno-perps.mp4` | 1920×1080, 38 s, 30 fps | Perps video: live Hyperliquid markets, size and leverage, long/short, risk notice (via `record-perps.cjs`) |
 | `perps-post.md` | — | Perps launch post + thread, no emoji (English and Indonesian) |
+| `back-building-post.md` | — | "I am back, still building $LYNO" post, short versions and thread (no emoji) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
