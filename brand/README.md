@@ -31,6 +31,7 @@
 | `lyno-perps.mp4` | 1920×1080, 38 s, 30 fps | Perps video: live Hyperliquid markets, size and leverage, long/short, risk notice (via `record-perps.cjs`) |
 | `perps-post.md` | — | Perps launch post + thread, no emoji (English and Indonesian) |
 | `back-building-post.md` | — | "I am back, still building $LYNO" post, short versions and thread (no emoji) |
+| `buyback-burn-post.md` | — | Buyback & burn post with the on-chain burn list (7 burns, 27.7M LYNO as of 1 Dec 2026), no emoji |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
