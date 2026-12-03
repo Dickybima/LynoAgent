@@ -9,7 +9,7 @@ const SITE = {
   // Official $LYNO contracts, one per chain (multichain). Empty "ca" values are hidden.
   // To add the Robinhood Chain token, paste its contract address below — the home card and footer pick it up.
   tokens: [
-    { chain: "robinhood", ca: "" },
+    { chain: "robinhood", ca: "0x3319c4be5065fa1c24165c5c87d1efb038ab9622" },
     { chain: "elysium", ca: "0x668bd3bb912cf69e8b6f747676901f3daa43b7ef" },
   ],
 };

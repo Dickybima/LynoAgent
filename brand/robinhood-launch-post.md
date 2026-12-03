@@ -1,6 +1,6 @@
 # "$LYNO is live on Robinhood Chain" — X post copy (no emoji)
 
-Replace [CA] with the Robinhood Chain contract before posting (and add it to SITE.tokens in public/main.js
+Replace 0x3319c4be5065fa1c24165c5c87d1efb038ab9622 with the Robinhood Chain contract before posting (and add it to SITE.tokens in public/main.js
 so the website shows it too). Only post once the token and its pool are actually live.
 
 ## Main post (English)
@@ -9,7 +9,7 @@ $LYNO is live on Robinhood Chain.
 
 Lyno goes multichain: Robinhood Chain and Elysium, one agent, the same rules for every token.
 
-CA (Robinhood Chain): [CA]
+CA (Robinhood Chain): 0x3319c4be5065fa1c24165c5c87d1efb038ab9622
 
 www.lynoagent.com
 
@@ -24,7 +24,7 @@ Stock Token prices checked against the real share.
 
 Multichain: Robinhood Chain and Elysium.
 
-CA: [CA]
+CA: 0x3319c4be5065fa1c24165c5c87d1efb038ab9622
 
 www.lynoagent.com
 
@@ -35,7 +35,7 @@ $LYNO is live on Robinhood Chain.
 
 Lyno is now multichain. Same agent, same rules, two chains.
 
-CA (Robinhood Chain): [CA]
+CA (Robinhood Chain): 0x3319c4be5065fa1c24165c5c87d1efb038ab9622
 
 2/
 Why Robinhood Chain
@@ -70,7 +70,7 @@ $LYNO is live on Robinhood Chain.
 
 Multichain now: Robinhood Chain + Elysium.
 
-CA: [CA]
+CA: 0x3319c4be5065fa1c24165c5c87d1efb038ab9622
 
 ## Versi Bahasa Indonesia
 
@@ -78,6 +78,6 @@ $LYNO sudah live di Robinhood Chain.
 
 Lyno sekarang multichain: Robinhood Chain dan Elysium, satu agent, aturan yang sama untuk setiap token.
 
-CA (Robinhood Chain): [CA]
+CA (Robinhood Chain): 0x3319c4be5065fa1c24165c5c87d1efb038ab9622
 
 www.lynoagent.com
