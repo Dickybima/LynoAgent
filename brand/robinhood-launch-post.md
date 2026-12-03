@@ -1,7 +1,7 @@
 # "$LYNO is live on Robinhood Chain" — X post copy (no emoji)
 
-Replace 0x3319c4be5065fa1c24165c5c87d1efb038ab9622 with the Robinhood Chain contract before posting (and add it to SITE.tokens in public/main.js
-so the website shows it too). Only post once the token and its pool are actually live.
+Robinhood Chain CA: 0x3319c4be5065fa1c24165c5c87d1efb038ab9622 (also set in SITE.tokens in public/main.js).
+Checked on DexScreener: Uniswap pool LYNO/ETH on Robinhood Chain is live.
 
 ## Main post (English)
 
