@@ -1,13 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AGENT_VERSION } from "../server/src/config.js";
-import { ELYSIUM } from "../server/src/crypto/elysium.js";
+import { ELYSIUM, ROBINHOOD } from "../server/src/crypto/elysium.js";
 import { createLynoServer } from "../server/src/server.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
 // GET /api/status → live health of every dependency Lyno relies on.
 const UA = { "user-agent": "LynoAgent/1.0 (+https://www.lynoagent.com)", accept: "application/json" };
-const PROBE_TOKEN = "0x668bd3bb912cf69e8b6f747676901f3daa43b7ef"; // $LYNO on Elysium
+const PROBE_TOKEN = "0xfF273B5eE754c4c017065DE3889Fa3eE06D69929"; // an Elysium token with a live pool
+const RH_PROBE = "0x322F0929c4625eD5bAd873c95208D54E1c003b2d"; // TSLA Stock Token on Robinhood Chain
 
 interface Check { id: string; name: string; group: string; ok: boolean; ms: number; detail?: string }
 
@@ -41,6 +42,17 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
       if (!tools.length) throw new Error("no tools registered");
       return `${tools.length} tools`;
     }),
+    timed("rh-rpc", "Robinhood Chain RPC", "Robinhood Chain", async () => {
+      const r = await getJson(ROBINHOOD.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }) });
+      if (!r.result) throw new Error("no block number");
+      return `block ${parseInt(r.result, 16).toLocaleString("en-US")}`;
+    }),
+    timed("rh-assets", "Robinhood asset registry", "Robinhood Chain", async () => {
+      const r = await getJson("https://api.robinhood.com/rhj/assets");
+      const n = (r.assets ?? []).filter((a: any) => (a.deployments ?? []).some((d: any) => d.chainId === ROBINHOOD.chainId)).length;
+      if (!n) throw new Error("no Stock Tokens listed");
+      return `${n} Stock Tokens`;
+    }),
     timed("rpc", "Elysium RPC", "Elysium", async () => {
       const r = await getJson(ELYSIUM.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }) });
       if (!r.result) throw new Error("no block number");
@@ -52,8 +64,8 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
       return r.result?.[0]?.symbol ? `$${r.result[0].symbol} readable` : "ok";
     }),
     timed("dexscreener", "DexScreener", "Market data", async () => {
-      const r = await getJson(`https://api.dexscreener.com/latest/dex/tokens/${PROBE_TOKEN}`);
-      return `${(r.pairs ?? []).length} pair(s)`;
+      const r = await getJson(`https://api.dexscreener.com/latest/dex/tokens/${RH_PROBE}`);
+      return `${(r.pairs ?? []).length} TSLA pair(s)`;
     }),
     timed("goplus", "GoPlus", "Security data", async () => {
       const r = await getJson("https://api.gopluslabs.io/api/v1/token_security/1?contract_addresses=0x6982508145454ce325ddbe47a25d4ec3d2311933");
@@ -66,7 +78,7 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     }),
   ]);
 
-  const critical = ["mcp", "rpc", "explorer", "dexscreener"];
+  const critical = ["mcp", "rh-rpc", "rh-assets", "dexscreener"];
   const down = checks.filter((c) => !c.ok);
   const overall = down.length === 0 ? "operational" : down.some((c) => critical.includes(c.id)) ? "degraded" : "partial";
   res.writeHead(200, {

@@ -529,7 +529,7 @@ footer { display: flex; align-items: center; justify-content: center; gap: 10px;
 .peg-gauge i { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); background: #fff; box-shadow: 0 0 10px var(--cyan); border: 2px solid var(--bg); }
 .peg-gauge.lst { background: linear-gradient(90deg, #ff4d6d, #ffc94d 40%, var(--green) 50%, var(--green) 85%, #ffc94d); }
 .peg-note { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
-.reg-list, .copy-list, .rwa-live { display: grid; gap: 10px; }
+.reg-list, .copy-list, .rwa-live, .stk-copies { display: grid; gap: 10px; }
 .reg-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr) auto auto; align-items: center; gap: 12px 18px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
 .reg-row.is-copy { border-color: rgba(255, 77, 109, 0.35); }
 .reg-id { display: flex; flex-direction: column; min-width: 0; }
@@ -713,3 +713,17 @@ button.btn.ghost:hover { color: var(--cyan); }
 .pp-who img { border-radius: 4px; }
 .pp-wname { font: 0.72rem var(--sans); color: var(--muted); }
 .pp-wopen { margin: 0; align-self: flex-start; cursor: pointer; }
+
+/* RWA: Robinhood Stock Tokens */
+.stk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.stk-id { display: flex; align-items: center; gap: 8px; }
+.stk-id img { width: 28px; height: 28px; border-radius: 50%; background: #fff; }
+.stk-name { font-size: 0.78rem; color: var(--muted); margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peg-card.stk .peg-val { font-size: 1.45rem; }
+.rwa-chain { margin-top: 48px !important; padding-top: 24px; border-top: 1px solid var(--line); }
+
+/* $LYNO card: one tab per chain */
+.tk-chains { display: inline-flex; gap: 4px; padding: 3px; margin: -8px 0 18px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, 0.4); }
+.tk-chains[hidden] { display: none; }
+.tk-chains button { padding: 7px 14px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 600 0.8rem var(--mono); cursor: pointer; }
+.tk-chains button.on { background: rgba(34, 229, 255, 0.14); color: var(--cyan); }

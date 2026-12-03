@@ -6,8 +6,22 @@ const SITE = {
   x: "Lyno_Agent", // X / Twitter handle without "@"
   email: "",    // contact email, e.g. "hello@lynoagent.com"
   token: "LYNO", // token symbol shown in the footer
-  ca: "0x668bd3bb912cf69e8b6f747676901f3daa43b7ef", // official $LYNO contract on Elysium
+  // Official $LYNO contracts, one per chain (multichain). Empty "ca" values are hidden.
+  // To add the Robinhood Chain token, paste its contract address below — the home card and footer pick it up.
+  tokens: [
+    { chain: "robinhood", ca: "" },
+    { chain: "elysium", ca: "0x668bd3bb912cf69e8b6f747676901f3daa43b7ef" },
+  ],
 };
+
+// Where each chain's tokens can be viewed
+const CHAINS = {
+  robinhood: { name: "Robinhood Chain", explorer: "https://robinhoodchain.blockscout.com/token/", dex: "https://dexscreener.com/robinhood/" },
+  elysium: { name: "Elysium", explorer: "https://elysium.kinetiq.xyz/explorer/token/", dex: "https://dexscreener.com/elysium/" },
+};
+const LYNO_TOKENS = (SITE.tokens || [])
+  .filter((t) => CHAINS[t.chain] && /^0x[a-fA-F0-9]{40}$/.test((t.ca || "").trim()))
+  .map((t) => ({ ...t, ca: t.ca.trim(), ...CHAINS[t.chain] }));
 
 // Mobile menu
 const toggle = document.querySelector(".menu-toggle");
@@ -138,16 +152,20 @@ document.querySelectorAll(".tab").forEach((tab) => {
   const email = SITE.email.trim();
   if (email) Object.assign($("sfEmail"), { hidden: false, href: `mailto:${email}`, textContent: email });
 
-  const ca = SITE.ca.trim();
   const sym = `$${(SITE.token || "LYNO").replace(/^\$/, "")}`;
-  if (/^0x[a-fA-F0-9]{40}$/.test(ca)) {
-    $("sfTokenBlock").hidden = false;
-    $("sfTokenSymbol").textContent = sym;
-    $("sfCa").textContent = ca;
-    f.querySelectorAll(".sf-sym").forEach((el) => (el.textContent = sym));
-    $("sfExplorer").href = `https://elysium.kinetiq.xyz/explorer/token/${ca}`;
-    $("sfScan").href = `agent.html?ca=${ca}`;
-    $("sfChart").href = `https://dexscreener.com/elysium/${ca}`;
+  if (LYNO_TOKENS.length) {
+    // One CA box (and its links) per chain.
+    const block = $("sfTokenBlock");
+    block.hidden = false;
+    block.innerHTML = LYNO_TOKENS.map((t) => `
+      <div class="sf-label">${sym} · CA · ${t.name.toUpperCase()}</div>
+      <div class="sf-box">
+        <code id="sfCa-${t.chain}">${t.ca}</code>
+        <button type="button" class="sf-copy" data-copy-from="sfCa-${t.chain}">COPY</button>
+      </div>
+      <a class="sf-contact" href="${t.explorer}${t.ca}" target="_blank" rel="noopener noreferrer">View ${sym} on ${t.name} explorer</a>
+      <a class="sf-contact" href="${t.dex}${t.ca}" target="_blank" rel="noopener noreferrer">Chart ${sym} on DexScreener</a>
+      <a class="sf-contact" href="agent.html?ca=${t.ca}">Scan ${sym} with Lyno</a>`).join("");
   }
 
   f.querySelectorAll(".sf-copy").forEach((btn) => {
@@ -236,9 +254,9 @@ document.querySelectorAll(".tab").forEach((tab) => {
 (() => {
   const card = document.getElementById("token");
   if (!card) return;
-  const ca = (SITE.ca || "").trim();
-  if (!/^0x[a-fA-F0-9]{40}$/.test(ca)) { card.hidden = true; return; }
+  if (!LYNO_TOKENS.length) { card.hidden = true; return; }
   const $ = (id) => document.getElementById(id);
+  let tok = LYNO_TOKENS[0], ca = tok.ca;
   const usd = (n) => {
     if (n === undefined || n === null) return "—";
     if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
@@ -247,10 +265,29 @@ document.querySelectorAll(".tab").forEach((tab) => {
     if (n >= 1) return `$${n.toFixed(4)}`;
     return `$${Number(n.toPrecision(4))}`;
   };
-  $("tkCa").textContent = ca;
-  $("tkChart").href = `https://dexscreener.com/elysium/${ca}`;
-  $("tkExplorer").href = `https://elysium.kinetiq.xyz/explorer/token/${ca}`;
-  $("tkScan").href = `agent.html?ca=${ca}`;
+  // Multichain: one tab per chain $LYNO lives on.
+  const tabs = $("tkChains");
+  function select(t) {
+    tok = t; ca = t.ca;
+    $("tkCa").textContent = ca;
+    $("tkChart").href = `${t.dex}${ca}`;
+    $("tkExplorer").href = `${t.explorer}${ca}`;
+    $("tkScan").href = `agent.html?ca=${ca}`;
+    $("tkSub").textContent = `$${(SITE.token || "LYNO").replace(/^\$/, "")} · ${t.name}`;
+    $("tkCaLabel").textContent = `CA · ${t.name.toUpperCase()}`;
+    tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.chain === t.chain));
+    framed = false;
+    $("tkChartPh").hidden = false;
+    $("tkFrame").removeAttribute("src");
+  }
+  if (LYNO_TOKENS.length > 1) {
+    tabs.hidden = false;
+    tabs.innerHTML = LYNO_TOKENS.map((t) => `<button type="button" data-chain="${t.chain}">${t.name}</button>`).join("");
+    tabs.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-chain]");
+      if (b && b.dataset.chain !== tok.chain) { select(LYNO_TOKENS.find((t) => t.chain === b.dataset.chain)); load(); }
+    });
+  }
   $("tkCopy").addEventListener("click", async () => {
     const b = $("tkCopy");
     try { await navigator.clipboard.writeText(ca); b.textContent = "COPIED"; } catch { b.textContent = "FAILED"; }
@@ -258,12 +295,15 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 
   let framed = false;
+  select(tok);
   async function load() {
+    const want = ca;
     if (location.protocol === "file:") { $("tkUpdated").textContent = "Live data loads on the deployed site."; return; }
     try {
       const r = await fetch(`/api/token?ca=${ca}`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const t = await r.json();
+      if (want !== ca) return; // the visitor switched chains while this was loading
       if (!t.found) throw new Error("token not found");
       $("tkName").textContent = t.name || "Lyno Agent";
       if (t.imageUrl) { const im = $("tkImg"); im.onerror = () => { im.onerror = null; im.src = "assets/favicon-64.png"; }; im.src = t.imageUrl; }

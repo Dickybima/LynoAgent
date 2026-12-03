@@ -4,7 +4,8 @@
  * All sources are public and keyless; any single source may fail without breaking the report.
  */
 
-import { ELYSIUM, lookupElysium, type ElysiumReport } from "./elysium.js";
+import { ELYSIUM, ROBINHOOD, lookupChain, lookupElysium, type ChainCfg, type ElysiumReport } from "./elysium.js";
+import { rhAssets, rhImpersonates, rhQuote } from "./robinhood.js";
 import { deployerHistory, type DeployerReport } from "./deployer.js";
 import { BRIDGE_FACTORY, pegStatus, registryByAddress, usesProtectedName, type RegistryAsset } from "./rwa.js";
 
@@ -46,7 +47,7 @@ const GOPLUS_EVM: Record<string, string> = {
 };
 
 const CHAIN_NAMES: Record<string, string> = {
-  elysium: "Elysium", ethereum: "Ethereum", bsc: "BNB Chain", base: "Base", arbitrum: "Arbitrum", polygon: "Polygon",
+  robinhood: "Robinhood Chain", elysium: "Elysium", ethereum: "Ethereum", bsc: "BNB Chain", base: "Base", arbitrum: "Arbitrum", polygon: "Polygon",
   avalanche: "Avalanche", optimism: "Optimism", solana: "Solana", linea: "Linea", blast: "Blast",
   sonic: "Sonic", abstract: "Abstract", unichain: "Unichain", berachain: "Berachain", hyperevm: "HyperEVM",
 };
@@ -170,13 +171,23 @@ export async function lookupToken(address: string): Promise<TokenReport> {
       new Promise<null>((r) => setTimeout(() => r(null), 12_000)),
     ]);
   });
-  const [ds, ely] = await Promise.all([
+  const [ds, ely, rh] = await Promise.all([
     getJson<{ pairs: DsPair[] | null }>(`https://api.dexscreener.com/latest/dex/tokens/${address}`),
     elyP,
+    isEvm ? lookupChain(ROBINHOOD, address).catch(() => null) : Promise.resolve(null),
   ]);
   const allPairs = ds?.pairs ?? [];
-  const onElysium = !!ely?.found || allPairs.some((p) => p.chainId === ELYSIUM.slug);
-  const scoped = onElysium ? allPairs.filter((p) => p.chainId === ELYSIUM.slug) : allPairs;
+  // Chains Lyno reads in depth, in priority order: Robinhood Chain first, then Elysium.
+  const dsChains = new Set(allPairs.map((p) => p.chainId));
+  const deep: ChainCfg | null =
+    dsChains.has(ROBINHOOD.slug) ? ROBINHOOD
+    : dsChains.has(ELYSIUM.slug) ? ELYSIUM
+    : !dsChains.size && rh?.found ? ROBINHOOD
+    : !dsChains.size && ely?.found ? ELYSIUM
+    : null;
+  const deepReport = deep === ROBINHOOD ? rh : deep === ELYSIUM ? ely : null;
+  const onElysium = deep === ELYSIUM;
+  const scoped = deep ? allPairs.filter((p) => p.chainId === deep.slug) : allPairs;
   const pairs = scoped.filter((p) => p.baseToken.address.toLowerCase() === address.toLowerCase());
   const usable = pairs.length ? pairs : scoped;
   if (usable.length) {
@@ -219,17 +230,24 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     for (const s of main.info?.socials ?? []) report.links.push({ label: s.type[0].toUpperCase() + s.type.slice(1), url: s.url });
   }
 
-  if (onElysium) { report.chain = ELYSIUM.slug; report.chainName = ELYSIUM.name; }
+  if (deep) { report.chain = deep.slug; report.chainName = deep.name; }
   const chain = report.chain ?? (isEvm ? undefined : "solana");
   if (!report.chain && !isEvm) { report.chain = "solana"; report.chainName = "Solana"; }
 
   // 2) Security
-  if (chain === ELYSIUM.slug && ely?.found) {
-    applyElysium(report, ely);
-    const dep = await depP;
-    if (dep) applyDeployer(report, dep);
-  } else if (chain === ELYSIUM.slug) {
-    report.risks.push({ level: "info", text: "Elysium explorer data is unavailable right now — on-chain checks skipped." });
+  if (deep && deepReport?.found) {
+    if (deep === ROBINHOOD) {
+      report.name ??= deepReport.name;
+      report.symbol ??= deepReport.symbol;
+      await applyRobinhood(report);
+    }
+    applyElysium(report, deepReport, deep);
+    if (onElysium) {
+      const dep = await depP;
+      if (dep) applyDeployer(report, dep);
+    }
+  } else if (deep) {
+    report.risks.push({ level: "info", text: `${deep.name} contract data is unavailable right now — on-chain checks skipped.` });
   } else if (chain === "solana") {
     const [gp, rc] = await Promise.all([
       getJson<{ code: number; result?: Record<string, GoPlusSol> }>(
@@ -325,7 +343,7 @@ export async function lookupToken(address: string): Promise<TokenReport> {
   }
 
   // 3) Market-structure risks
-  if (report.chain === ELYSIUM.slug && !report.sources.includes("DexScreener") && report.found) {
+  if ((report.chain === ELYSIUM.slug || report.chain === ROBINHOOD.slug) && !report.sources.includes("DexScreener") && report.found) {
     report.risks.push({ level: "warn", text: "No trading pool found on DexScreener yet — price and liquidity can't be confirmed." });
   }
   if (report.found) {
@@ -370,6 +388,8 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     report.verdict = danger > 0 ? "high" : warn >= 2 || veryNew ? "medium" : "low";
     // Verified assets: holder concentration (bridge custody, staking vaults) is normal — only the peg can lift the verdict.
     if (report.verifiedAsset && !danger) report.verdict = report.risks.some((r) => r.text.startsWith("Slightly off peg")) ? "medium" : "low";
+    // Without holder/deployer data (no explorer access for this chain yet) a clean-looking token can't earn LOW.
+    if (!report.verifiedAsset && !danger && report.sources.some((x) => / RPC$/.test(x)) && report.verdict === "low") report.verdict = warn ? "medium" : "unknown";
     if (report.sources.length === 1 && report.sources[0] === "DexScreener" && !danger) report.verdict = warn ? "medium" : "unknown";
   }
   return report;
@@ -399,8 +419,48 @@ function applyDeployer(report: TokenReport, d: DeployerReport) {
   }
 }
 
-function applyElysium(report: TokenReport, e: ElysiumReport) {
-  report.sources.push("Elysium explorer");
+/**
+ * Robinhood Chain: official assets (Stock Tokens, WETH, USDG) are checked against Robinhood's own registry.
+ * A token borrowing a Stock Token's ticker or calling itself a "Robinhood Token" without being on that
+ * registry is a copy. For real Stock Tokens, the on-chain price is compared with Robinhood's reference quote.
+ */
+async function applyRobinhood(report: TokenReport) {
+  const { byAddress } = await rhAssets();
+  const official = byAddress.get(report.address.toLowerCase());
+  if (official) {
+    report.verifiedAsset = {
+      symbol: official.symbol, name: official.name,
+      kind: official.kind === "stock-token" ? "rwa" : official.kind === "stablecoin" ? "stablecoin" : "wrapped",
+      peg: official.kind === "stablecoin" ? "USD" : undefined, verifiedBy: official.verifiedBy,
+      note: official.kind === "stock-token" ? "Tokenized share issued by Robinhood Assets (Jersey) Limited." : "Core Robinhood Chain token.",
+    };
+    report.imageUrl ??= official.logoUrl;
+    report.risks.unshift({ level: "info", text: `Official Robinhood asset: ${official.name} — ${official.verifiedBy}.` });
+    if (!official.active) report.risks.push({ level: "warn", text: "Robinhood lists this Stock Token as inactive." });
+    if (official.kind === "stock-token" && report.priceUsd) {
+      const q = await rhQuote(official.symbol);
+      if (q?.mid) {
+        const dev = ((report.priceUsd - q.mid) / q.mid) * 100;
+        const txt = `On-chain price $${report.priceUsd.toFixed(2)} vs Robinhood reference $${q.mid.toFixed(2)} (${dev > 0 ? "+" : ""}${dev.toFixed(2)}%)`;
+        if (Math.abs(dev) >= 5) report.risks.push({ level: "warn", text: `${txt} — far from the underlying share. Prices can drift outside market hours or after corporate actions.` });
+        else report.risks.push({ level: "info", text: `${txt}.` });
+      }
+    }
+    return;
+  }
+  const copies = await rhImpersonates(report.address, report.symbol, report.name);
+  if (copies) {
+    report.risks.push({
+      level: "danger",
+      text: copies.address
+        ? `Copies an official Robinhood asset ($${copies.symbol}) — the real ${copies.name} is ${copies.address.slice(0, 6)}…${copies.address.slice(-4)}. This is a different contract.`
+        : "Calls itself a Robinhood Stock Token but is not on Robinhood's official asset registry.",
+    });
+  }
+}
+
+function applyElysium(report: TokenReport, e: ElysiumReport, cfg: ChainCfg = ELYSIUM) {
+  report.sources.push(e.explorerData ? `${cfg.name} explorer` : `${cfg.name} RPC`);
   report.found = true;
   report.name ??= e.name;
   report.symbol ??= e.symbol;
@@ -420,13 +480,17 @@ function applyElysium(report: TokenReport, e: ElysiumReport) {
     liquidityPercent: e.liquidityPercent, burnedPercent: e.burnedPercent, creatorPercent: e.creatorPercent,
     sourceFlags: e.sourceFlags, holderCountCapped: e.holderCountCapped, topHolders: e.topHolders.slice(0, 10),
   };
-  if (!report.links.some((l) => l.url === e.explorerUrl)) report.links.unshift({ label: "Elysium Explorer", url: e.explorerUrl });
+  if (!report.links.some((l) => l.url === e.explorerUrl)) report.links.unshift({ label: `${cfg.name} Explorer`, url: e.explorerUrl });
+  if (!e.explorerData) {
+    report.risks.push({ level: "info", text: `Holder, deployer and source-code checks for ${cfg.name} need explorer access, which Lyno doesn't have yet — contract facts here come straight from the chain.` });
+  }
   for (const l of e.socials) if (!report.links.some((x) => x.url === l.url)) report.links.push(l);
 
-  const reg = registryByAddress.get(report.address.toLowerCase());
-  report.bridged = (e.factory ?? "").toLowerCase() === BRIDGE_FACTORY;
+  const isEly = cfg === ELYSIUM;
+  const reg = isEly ? registryByAddress.get(report.address.toLowerCase()) : undefined;
+  report.bridged = isEly && (e.factory ?? "").toLowerCase() === BRIDGE_FACTORY;
   if (reg) report.verifiedAsset = { symbol: reg.symbol, name: reg.name, kind: reg.kind, peg: reg.peg, verifiedBy: reg.verifiedBy, note: reg.note };
-  const byDesign = !!reg || report.bridged;
+  const byDesign = !!reg || report.bridged || !!report.verifiedAsset;
   if (reg) report.risks.push({ level: "info", text: `Verified Elysium asset: ${reg.name} — ${reg.verifiedBy}.` });
   else if (report.bridged) report.risks.push({ level: "info", text: "Canonical bridged token — deployed by the official Elysium bridge from HyperEVM." });
 
@@ -435,8 +499,8 @@ function applyElysium(report: TokenReport, e: ElysiumReport) {
     report.risks.push({
       level: "warn",
       text: e.isClone
-        ? "Contract is a launchpad clone whose implementation source is not verified on the Elysium explorer."
-        : "Contract source code is not verified on the Elysium explorer.",
+        ? `Contract is a launchpad clone whose implementation source is not verified on the ${cfg.name} explorer.`
+        : `Contract source code is not verified on the ${cfg.name} explorer.`,
     });
   }
   if (e.proxy) {
@@ -451,7 +515,7 @@ function applyElysium(report: TokenReport, e: ElysiumReport) {
   }
   for (const f of e.sourceFlags) report.risks.push({ level: owned && !byDesign ? "warn" : "info", text: `${f}${owned ? (byDesign ? " (issuer control, by design)" : "") : " (no active owner)"}.` });
   if ((e.creatorPercent ?? 0) > 10) report.risks.push({ level: "warn", text: `Deployer wallet still holds ${e.creatorPercent!.toFixed(1)}% of supply.` });
-  report.risks.push({ level: "info", text: "Honeypot / tax simulation is not available on Elysium yet — test with a small sell first." });
+  report.risks.push({ level: "info", text: `Honeypot / tax simulation is not available on ${cfg.name} yet — test with a small sell first.` });
 }
 
 // ---------- text formatting ----------
@@ -482,10 +546,10 @@ function elysiumLines(r: TokenReport): string[] {
   return [
     ...(r.verifiedAsset ? [`- Verified asset: ${r.verifiedAsset.name} — ${r.verifiedAsset.verifiedBy}`] : r.bridged ? ["- Canonical bridged token (official Elysium bridge)"] : []),
     `- Verified source: ${yn(r.security.openSource)}${e.isClone ? " (launchpad clone)" : ""} · Proxy: ${yn(e.proxy)} · Owner: ${r.security.ownerStatus ?? "—"}`,
-    `- Deployer: ${short(e.creator)}${e.factory ? ` via factory ${short(e.factory)}` : ""}${e.createdAt ? ` · deployed ${formatAge(e.createdAt)} ago` : ""}`,
+    ...(r.elysium && !e.creator && r.chain === ROBINHOOD.slug ? [] : [`- Deployer: ${short(e.creator)}${e.factory ? ` via factory ${short(e.factory)}` : ""}${e.createdAt ? ` · deployed ${formatAge(e.createdAt)} ago` : ""}`]),
     ...(r.deployer ? [`- Deployer track record: ${r.deployer.summary} [Full history](https://www.lynoagent.com/deployer?address=${r.deployer.address})`] : []),
     ...(e.sourceFlags.length ? [`- Contract powers: ${e.sourceFlags.join("; ")}`] : []),
-    "- Honeypot/tax simulation: not available on Elysium yet",
+    `- Honeypot/tax simulation: not available on ${r.chainName ?? "this chain"} yet`,
   ];
 }
 
@@ -509,7 +573,7 @@ export function formatReport(r: TokenReport): string {
     r.mainPair ? `- Main pool: ${r.mainPair.dex} (${r.symbol}/${r.mainPair.quote})${r.mainPair.createdAt ? `, created ${formatAge(r.mainPair.createdAt)} ago` : ""}` : "",
     "",
     "### Holders",
-    `- Holders: ${r.holders !== undefined ? `${r.holders.toLocaleString("en-US")}${r.elysium?.holderCountCapped ? "+" : ""}` : "—"} · Top 10 ${r.chain === ELYSIUM.slug ? "wallets" : ""} hold: ${r.top10Percent !== undefined ? `${r.top10Percent.toFixed(1)}%` : "—"}`.replace("Top 10  hold", "Top 10 hold"),
+    `- Holders: ${r.holders !== undefined ? `${r.holders.toLocaleString("en-US")}${r.elysium?.holderCountCapped ? "+" : ""}` : "—"} · Top 10 ${(r.chain === ELYSIUM.slug || r.chain === ROBINHOOD.slug) ? "wallets" : ""} hold: ${r.top10Percent !== undefined ? `${r.top10Percent.toFixed(1)}%` : "—"}`.replace("Top 10  hold", "Top 10 hold"),
     ...(r.elysium
       ? [
           `- In liquidity pools: ${r.elysium.liquidityPercent !== undefined ? `${r.elysium.liquidityPercent.toFixed(1)}%` : "—"} · Burned: ${r.elysium.burnedPercent !== undefined ? `${r.elysium.burnedPercent.toFixed(1)}%` : "—"} · Deployer holds: ${r.elysium.creatorPercent !== undefined ? `${r.elysium.creatorPercent.toFixed(1)}%` : "—"}`,
@@ -517,11 +581,11 @@ export function formatReport(r: TokenReport): string {
       : []),
     "",
     "### Security",
-    ...(r.chain === ELYSIUM.slug ? elysiumLines(r) : []),
-    r.chain === ELYSIUM.slug ? "" : r.chain === "solana"
+    ...((r.chain === ELYSIUM.slug || r.chain === ROBINHOOD.slug) ? elysiumLines(r) : []),
+    (r.chain === ELYSIUM.slug || r.chain === ROBINHOOD.slug) ? "" : r.chain === "solana"
       ? `- Mint authority: ${yn(s.mintable, "Enabled ⚠️", "Revoked ✅")} · Freeze authority: ${yn(s.freezable, "Enabled ⚠️", "Revoked ✅")} · Metadata: ${yn(s.metadataMutable, "Mutable", "Immutable")}`
       : `- Buy tax: ${s.buyTax !== undefined ? `${s.buyTax.toFixed(1)}%` : "—"} · Sell tax: ${s.sellTax !== undefined ? `${s.sellTax.toFixed(1)}%` : "—"} · Honeypot: ${yn(s.honeypot, "YES 🚨", "No ✅")}`,
-    r.chain === ELYSIUM.slug ? "" : r.chain === "solana"
+    (r.chain === ELYSIUM.slug || r.chain === ROBINHOOD.slug) ? "" : r.chain === "solana"
       ? `- LP locked: ${s.lpLockedPercent !== undefined ? `${s.lpLockedPercent.toFixed(1)}%` : "—"} · RugCheck score: ${s.rugcheckScore !== undefined ? `${s.rugcheckScore}/100 (lower is safer)` : "—"}`
       : `- Verified source: ${yn(s.openSource)} · Ownership renounced: ${yn(s.ownerRenounced)} · Mintable: ${yn(s.mintable)} · Proxy: ${yn(s.proxy)} · LP locked/burned: ${s.lpLockedPercent !== undefined ? `${s.lpLockedPercent.toFixed(1)}%` : "—"}`,
     s.cexListed?.length ? `- Listed on: ${s.cexListed.join(", ")}` : "",

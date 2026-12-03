@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Agent — Lyno Agent</title>
-  <meta name="description" content="Lyno is an MCP server for Elysium. Connect it to Claude, Cursor or any MCP client and your AI can trace deployers, real holders, liquidity and contract powers on its own." />
+  <meta name="description" content="Lyno is an MCP server for Robinhood Chain. Connect it to Claude, Cursor or any MCP client and your AI can tell real Stock Tokens from copies, read liquidity and contract powers, and scan Elysium too." />
   <meta name="theme-color" content="#02060a" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Robinhood Chain." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
           <a href="new.html">New on Elysium</a>
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -85,18 +85,18 @@
   <main>
     <section class="section chat-section">
       <h1 class="page-title">Scan the chain.</h1>
-      <p class="sub"><span class="tag-ely">ELYSIUM NATIVE</span> This is the same scanner your AI calls over MCP — try it here, no setup. Drop a contract address: Lyno traces the deployer, separates real wallets from liquidity pools, checks what the owner can still touch, and hands you a verdict.</p>
+      <p class="sub"><span class="tag-ely">ROBINHOOD CHAIN FIRST</span> This is the same scanner your AI calls over MCP — try it here, no setup. Drop a contract address: Lyno checks it against Robinhood's official asset list, compares Stock Token prices with the real share, reads what the contract can still do, and hands you a verdict. Elysium tokens get the full deployer and holder breakdown.</p>
 
       <div class="chat" id="chat">
         <div class="chat-log" id="chatLog" aria-live="polite">
           <div class="msg bot">
             <img class="avatar" src="assets/favicon-64.png" alt="" width="32" height="32" />
             <div class="bubble">
-              <p>I'm <b>Lyno</b>. Give me an <b>Elysium</b> contract address and I'll tell you what's really behind it. Ethereum, BNB Chain, Base and Solana too.</p>
+              <p>I'm <b>Lyno</b>. Give me a <b>Robinhood Chain</b> contract address and I'll tell you what's really behind it. Elysium, Ethereum, BNB Chain, Base and Solana too.</p>
               <div class="chips">
-                <button type="button" class="chip ely" data-ca="0x668bd3bb912cf69e8b6f747676901f3daa43b7ef">Scan $LYNO</button>
-                <button type="button" class="chip ely" data-ca="0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try eRings (Elysium)</button>
-                <button type="button" class="chip ely" data-ca="0xBa2cAA31eF1052fe9a70F49615754B337cc90ee1">Try EDOGE (Elysium)</button>
+                <button type="button" class="chip ely" data-ca="0x322F0929c4625eD5bAd873c95208D54E1c003b2d">TSLA (Robinhood)</button>
+                <button type="button" class="chip ely" data-ca="0x72EAd0C700F07B645a8f91badd82be5C545b9D37">A fake NVDA (Robinhood)</button>
+                <button type="button" class="chip" data-ca="0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">eRings (Elysium)</button>
                 <button type="button" class="chip" data-ca="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK (Solana)</button>
               </div>
             </div>
@@ -107,7 +107,7 @@
           <button class="btn primary" type="submit" id="sendBtn">Scan</button>
         </form>
       </div>
-      <p class="note">Sources: Elysium explorer and RPC, DexScreener, GoPlus, RugCheck. These are automated reads, not financial advice — verify before you ape. Want this inside your AI? <a href="playground.html#connect">Connect the MCP endpoint</a> and ask Claude directly — it calls the same <code>token_info</code> tool.</p>
+      <p class="note">Sources: Robinhood Chain RPC and Robinhood's official asset registry, Elysium explorer and RPC, DexScreener, GoPlus, RugCheck. These are automated reads, not financial advice — verify before you ape. Want this inside your AI? <a href="playground.html#connect">Connect the MCP endpoint</a> and ask Claude directly — it calls the same <code>token_info</code> tool.</p>
     </section>
   </main>
 

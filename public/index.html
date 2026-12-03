@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Lyno — the MCP server for Elysium</title>
-  <meta name="description" content="Lyno is an MCP server for Elysium. Connect it to Claude, Cursor or any MCP client and your AI can trace deployers, real holders, liquidity and contract powers on its own." />
+  <title>Lyno — the MCP server for Robinhood Chain</title>
+  <meta name="description" content="Lyno is an MCP server for Robinhood Chain. Connect it to Claude, Cursor or any MCP client and your AI can tell real Stock Tokens from copies, read liquidity and contract powers, and scan Elysium too." />
   <meta name="theme-color" content="#02060a" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Robinhood Chain." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,7 @@
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
           <a href="signals.html">Signals</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -86,12 +86,12 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <p class="kicker"><span class="dot"></span> MCP SERVER · ELYSIUM · <span id="liveBadge">ONLINE</span></p>
+        <p class="kicker"><span class="dot"></span> MCP SERVER · ROBINHOOD CHAIN · <span id="liveBadge">ONLINE</span></p>
         <h1>Give your AI<br /><span class="grad">eyes on-chain.</span></h1>
         <p class="lead">
-          <strong>Lyno is an MCP server for Elysium.</strong> Connect it once and Claude — or any MCP client —
-          reads the chain on its own: it traces the deployer, separates real holders from liquidity pools, and
-          checks what a contract can still do, right inside the conversation.
+          <strong>Lyno is an MCP server for Robinhood Chain.</strong> Connect it once and Claude — or any MCP client —
+          reads the chain on its own: it tells real Robinhood Stock Tokens from copies, checks prices against the real
+          share, and reads what a contract can still do, right inside the conversation. Elysium too.
         </p>
         <div class="cta">
           <a class="btn primary" href="playground.html#connect">Connect to Claude</a>
@@ -105,7 +105,7 @@
           </div>
         </div>
         <pre class="term"><span class="p">$</span> claude mcp add --transport http lyno-agent https://www.lynoagent.com/mcp
-<span class="m"># then just ask:</span> "is 0xfF27…9929 safe on Elysium?"<span class="cursor">▌</span></pre>
+<span class="m"># then just ask:</span> "is 0x72EA…9D37 the real NVDA?"<span class="cursor">▌</span></pre>
       </div>
       <div class="hero-art">
         <div class="halo"></div>
@@ -115,7 +115,7 @@
     </section>
     <section class="section mcp-explainer" id="mcp">
       <h2><span class="tag">MCP</span> One plug. Your AI sees the chain.</h2>
-      <p class="sub">MCP — the Model Context Protocol — is the open standard that lets AI apps call outside tools. Lyno speaks it, so any MCP client can use Lyno's Elysium scanner as if it were built in.</p>
+      <p class="sub">MCP — the Model Context Protocol — is the open standard that lets AI apps call outside tools. Lyno speaks it, so any MCP client can use Lyno's Robinhood Chain scanner as if it were built in.</p>
       <div class="mcp-grid">
         <ol class="mcp-steps">
           <li>
@@ -128,17 +128,17 @@
           </li>
           <li>
             <span class="step-n">03</span>
-            <div><h3>Lyno reads the chain</h3><p>Your AI calls <code>token_info</code>. Lyno pulls the Elysium data and hands back the facts in seconds — your AI explains them.</p></div>
+            <div><h3>Lyno reads the chain</h3><p>Your AI calls <code>token_info</code>. Lyno pulls the on-chain data and hands back the facts in seconds — your AI explains them.</p></div>
           </li>
         </ol>
         <figure class="mcp-demo" aria-label="Example conversation">
           <figcaption>EXAMPLE CONVERSATION</figcaption>
-          <div class="demo-msg you">Is <code>0xfF27…9929</code> safe to ape on Elysium?</div>
+          <div class="demo-msg you">Is <code>0x72EA…9D37</code> the real NVDA token on Robinhood Chain?</div>
           <div class="demo-tool">
-            <div><span class="t-dim">⚙ lyno-agent ·</span> token_info({ address: "0xfF27…9929" })</div>
-            <div class="t-dim">↳ Elysium Rings · uniswap v4 · 202 holders · top-10 wallets 22.6% · owner: none · verdict MEDIUM</div>
+            <div><span class="t-dim">⚙ lyno-agent ·</span> token_info({ address: "0x72EA…9D37" })</div>
+            <div class="t-dim">↳ "NVIDIA Robinhood Coin" · not on Robinhood's asset registry · real NVDA is 0xd060…9EEC · verdict HIGH</div>
           </div>
-          <div class="demo-msg ai">No single wallet dominates and there's no owner left to pull strings — good signs. But the pool is under a day old and liquidity is thin, so expect big swings. Lyno can't simulate taxes on Elysium yet: test with a small sell first.</div>
+          <div class="demo-msg ai">No. It uses the NVDA ticker, but it isn't the official Robinhood Stock Token — that one lives at <code>0xd060…9EEC</code> and tracks the real share price. This is a separate contract with its own pool. Treat it as a copy.</div>
         </figure>
       </div>
     </section>
@@ -153,12 +153,13 @@
 
     <section class="section lyno-token" id="token">
       <h2><span class="tag">$LYNO</span> The Lyno token, <span class="grad-text">read live by Lyno.</span></h2>
+      <div class="tk-chains" id="tkChains" hidden></div>
       <p class="sub">Live numbers straight from the chain — the same scan anyone can run. Don't trust, verify.</p>
       <div class="tk-grid">
         <div class="tk-card">
           <div class="tk-head">
             <img id="tkImg" src="assets/favicon-64.png" alt="" width="44" height="44" />
-            <div><div class="tk-name" id="tkName">Lyno Agent</div><div class="tk-sub">$LYNO · Elysium</div></div>
+            <div><div class="tk-name" id="tkName">Lyno Agent</div><div class="tk-sub" id="tkSub">$LYNO</div></div>
             <span class="verdict unknown" id="tkVerdict">LOADING</span>
           </div>
           <div class="tk-stats">
@@ -169,7 +170,7 @@
             <div><span>HOLDERS</span><b id="tkHolders">—</b></div>
             <div><span>TOP-10 WALLETS</span><b id="tkTop">—</b></div>
           </div>
-          <div class="sf-label">CA · ELYSIUM</div>
+          <div class="sf-label" id="tkCaLabel">CA</div>
           <div class="sf-box tk-ca">
             <code id="tkCa">—</code>
             <button type="button" class="sf-copy" id="tkCopy">COPY</button>
@@ -200,7 +201,7 @@
         <a class="card link-card" href="rwa.html">
           <div class="icon">$</div>
           <h3>RWA &amp; Stables</h3>
-          <p>Is that USDC real, and is it holding $1? Live peg monitor, verified Elysium assets and copycats caught in recent launches.</p>
+          <p>Is that TSLA token real? Official Robinhood Stock Tokens vs copies, priced against the real share — plus Elysium stablecoin pegs.</p>
           <span class="more">Open →</span>
         </a>
         <a class="card link-card" href="deployer.html">
@@ -212,7 +213,7 @@
         <a class="card link-card" href="tools.html">
           <div class="icon">⚙</div>
           <h3>Tools</h3>
-          <p>10 cloud tools live at the endpoint, 7 more when you run Lyno locally. Strict schemas, honest labels.</p>
+          <p>11 cloud tools live at the endpoint, 7 more when you run Lyno locally. Strict schemas, honest labels.</p>
           <span class="more">Open →</span>
         </a>
         <a class="card link-card" href="install.html">
@@ -244,7 +245,7 @@
           <img src="assets/favicon-64.png" alt="" width="34" height="34" />
           <span>LYNO AGENT</span>
         </a>
-        <p class="sf-tag">The MCP server for Elysium.</p>
+        <p class="sf-tag">The MCP server for Robinhood Chain.</p>
         <a class="x-link" href="https://x.com/Lyno_Agent" target="_blank" rel="noopener noreferrer" aria-label="Lyno Agent on X" title="@Lyno_Agent on X" data-x-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
         <a class="sf-contact" id="sfEmail" href="#" hidden></a>
 
@@ -255,12 +256,12 @@
         </div>
 
         <div id="sfTokenBlock" hidden>
-          <div class="sf-label"><span id="sfTokenSymbol">$LYNO</span> · CA · ELYSIUM</div>
+          <div class="sf-label"><span id="sfTokenSymbol">$LYNO</span> · CA</div>
           <div class="sf-box">
             <code id="sfCa"></code>
             <button type="button" class="sf-copy" data-copy-from="sfCa">COPY</button>
           </div>
-          <a class="sf-contact" id="sfExplorer" href="#" target="_blank" rel="noopener noreferrer">View <span class="sf-sym"></span> on Elysium Explorer</a>
+          <a class="sf-contact" id="sfExplorer" href="#" target="_blank" rel="noopener noreferrer">View <span class="sf-sym"></span> on the explorer</a>
           <a class="sf-contact" id="sfChart" href="#" target="_blank" rel="noopener noreferrer">Chart <span class="sf-sym"></span> on DexScreener</a>
           <a class="sf-contact" id="sfScan" href="#">Scan <span class="sf-sym"></span> with Lyno</a>
         </div>
@@ -273,7 +274,7 @@
           <a href="new.html">New on Elysium</a>
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
         <div>

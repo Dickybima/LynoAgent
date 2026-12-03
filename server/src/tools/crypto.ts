@@ -4,6 +4,7 @@ import { detectAddresses, formatReport, lookupToken } from "../crypto/token.js";
 import { elysiumSignals } from "../crypto/signals.js";
 import { rwaOverview } from "../crypto/rwa.js";
 import { deployerFor } from "../crypto/deployer.js";
+import { stockBoard } from "../crypto/robinhood.js";
 import { fail, safe, text } from "../util.js";
 
 export function registerCryptoTools(server: McpServer) {
@@ -12,9 +13,10 @@ export function registerCryptoTools(server: McpServer) {
     {
       title: "Token info by CA",
       description:
-        "Look up a crypto token by contract address (CA). Built for Elysium (Kinetiq's Hyperliquid L2, chain 99901): " +
-        "addresses are checked on Elysium first (explorer + RPC: holders split into wallets vs liquidity pools, deployer, " +
-        "launchpad factory, owner status, verified source), then on other EVM chains and Solana (incl. pump.fun). " +
+        "Look up a crypto token by contract address (CA). Robinhood Chain first (chain 4663): official Robinhood Stock " +
+        "Tokens, WETH and USDG are checked against Robinhood's own asset registry, copies of them are flagged, and Stock " +
+        "Tokens are priced against Robinhood's reference quote. Elysium (chain 99901) is also read in depth (holders split " +
+        "into wallets vs pools, deployer and its track record, owner status, verified source), then other EVM chains and Solana. " +
         "Returns price, market cap, liquidity, volume, holders, security checks and a risk verdict. " +
         "Accepts a bare address or any text containing one (up to 3 addresses).",
       inputSchema: {
@@ -133,6 +135,34 @@ export function registerCryptoTools(server: McpServer) {
         lines.push(`- $${l.symbol ?? "?"} ${l.name ? `(${l.name}) ` : ""}— ${l.status.toUpperCase()}${l.liquidityUsd ? ` · liquidity $${Math.round(l.liquidityUsd).toLocaleString("en-US")}` : ""}${l.createdAt ? ` · ${l.createdAt.slice(0, 10)}` : ""} · ${l.address}`);
       }
       lines.push("", `Full history: https://www.lynoagent.com/deployer?address=${d.address} · Not financial advice.`);
+      return text(lines.join("\n"));
+    }),
+  );
+
+  server.registerTool(
+    "robinhood_stocks",
+    {
+      title: "Robinhood Chain Stock Tokens",
+      description:
+        "Robinhood Stock Tokens on Robinhood Chain (chain 4663): the most-traded official tokens (TSLA, NVDA, AAPL, SPY, QQQ…) " +
+        "with their official contract from Robinhood's asset registry, on-chain price vs Robinhood's reference quote for the " +
+        "underlying share, liquidity, and copies spotted on DexScreener (same ticker or 'Robinhood' name, different contract). " +
+        "Use it for 'is this TSLA token real?' or 'is NVDA on Robinhood Chain trading in line with the stock?'.",
+      inputSchema: { format: z.enum(["text", "json"]).default("text") },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    safe(async ({ format }) => {
+      const d = await stockBoard();
+      if (format === "json") return text(JSON.stringify(d, null, 2));
+      const lines = [`Robinhood Stock Tokens — ${d.total} official tokens on Robinhood Chain (Robinhood's asset registry).`, "", "Most traded:"];
+      for (const r of d.readings) {
+        const p = r.priceUsd !== undefined ? `$${r.priceUsd.toFixed(2)}` : "no pool";
+        const ref = r.referenceUsd !== undefined ? ` vs reference $${r.referenceUsd.toFixed(2)}${r.premiumPct !== undefined ? ` (${r.premiumPct > 0 ? "+" : ""}${r.premiumPct.toFixed(2)}%)` : ""}` : "";
+        lines.push(`- ${r.symbol} (${r.name}): ${p}${ref} — ${r.status.toUpperCase()} · official ${r.address}`);
+      }
+      lines.push("", d.copies.length ? `Copies spotted (${d.copies.length}) — not Robinhood Stock Tokens:` : "No copies spotted among the most-traded tickers.");
+      for (const c of d.copies.slice(0, 15)) lines.push(`- $${c.symbol} "${c.name}" ${c.address} — copies ${c.copies} (real: ${c.realAddress})`);
+      lines.push("", "Full board: https://www.lynoagent.com/rwa · Stock Tokens carry high risk and are restricted in some jurisdictions. Not financial advice.");
       return text(lines.join("\n"));
     }),
   );

@@ -3,9 +3,9 @@
 </p>
 
 <h1 align="center">Lyno Agent</h1>
-<p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is an MCP server for Elysium: connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
+<p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is a multichain MCP server — Robinhood Chain first, Elysium too: connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
 <p align="center"><a href="https://www.lynoagent.com">www.lynoagent.com</a> · <a href="https://x.com/Lyno_Agent">@Lyno_Agent on X</a></p>
-<p align="center">$LYNO on Elysium: <code>0x668bd3bb912cf69e8b6f747676901f3daa43b7ef</code></p>
+<p align="center">$LYNO on Elysium: <code>0x668bd3bb912cf69e8b6f747676901f3daa43b7ef</code> · Robinhood Chain: coming soon</p>
 
 ## Repository layout
 
@@ -21,13 +21,13 @@
 |---|---|
 | Workspace | `list_directory`, `read_file`, `write_file`, `search_files` (locked to `LYNO_WORKSPACE`) |
 | Web | `fetch_url` (HTML → text) |
-| Crypto | `token_info` (token details + risk checks by contract address), `elysium_signals` (what's moving on Elysium now + rug-risk patterns), `elysium_rwa` (stablecoin peg monitor, verified Elysium assets, copycats of real assets), `deployer_history` (every token a wallet launched and how each ended) |
+| Crypto | `token_info` (token details + risk checks by contract address; Robinhood Chain first), `robinhood_stocks` (official Robinhood Stock Tokens vs copies, priced against the real share), `elysium_signals` (what's moving on Elysium now + rug-risk patterns), `elysium_rwa` (stablecoin peg monitor, verified Elysium assets, copycats of real assets), `deployer_history` (every token a wallet launched and how each ended) |
 | Memory | `remember`, `recall`, `forget` (stored in `~/.lyno-agent/memory.json`) |
 | Utilities | `calculate` (no `eval`), `get_time`, `hash_text`, `generate_uuid`, `lyno_status` |
 
 Resources: `lyno://about`, `lyno://memory` · Prompts: `lyno-operator`, `lyno-code-review`
 
-## Token scanner agent (Elysium first)
+## Token scanner agent (Robinhood Chain first, Elysium too)
 
 Lyno is built for **Elysium**, Kinetiq's Hyperliquid L2 (chain id `99901`, gas token HYPE, RPC `https://rpc.elysium.kinetiq.xyz`, explorer `https://elysium.kinetiq.xyz/explorer`). Every `0x…` address is checked on Elysium first; other chains are only used when the token is not on Elysium.
 
@@ -45,7 +45,7 @@ Open `/agent` on the site and paste a token **contract address (CA)**: Elysium f
 - security: buy/sell tax, honeypot, verified source, renounced ownership, mint/freeze authority, proxy, LP locked/burned, RugCheck score
 - a risk verdict (low / medium / high) with the red flags behind it, plus website and social links
 
-Data comes from the Elysium explorer and RPC, DexScreener, GoPlus and RugCheck (all public, no keys). `ELYSIUM_RPC_URL` and `ELYSIUM_EXPLORER_API` override the Elysium endpoints. The same lookup is the `token_info` MCP tool, so Claude can scan tokens too. Deep link: `https://www.lynoagent.com/agent?ca=<address>`.
+Data comes from the Robinhood Chain RPC and Robinhood's official Stock Token registry (`api.robinhood.com/rhj`), the Elysium explorer and RPC, DexScreener, GoPlus and RugCheck. Robinhood Chain holder, deployer and source-code checks need Blockscout's hosted API: set `BLOCKSCOUT_API_KEY` (free key at dev.blockscout.com) and they switch on automatically. `ROBINHOOD_RPC_URL`, `ELYSIUM_RPC_URL` and `ELYSIUM_EXPLORER_API` override the default endpoints. $LYNO contracts per chain live in `SITE.tokens` in `public/main.js`. The same lookup is the `token_info` MCP tool, so Claude can scan tokens too. Deep link: `https://www.lynoagent.com/agent?ca=<address>`.
 
 **Optional AI analysis:** set `ANTHROPIC_API_KEY` in the Vercel project's environment variables (Settings → Environment Variables) and redeploy. Lyno then adds a short "Lyno's take" written by Claude (model `claude-opus-5-5`, override with `LYNO_MODEL`) in the user's language, and can answer follow-up questions. Without a key the agent still returns the full data report. The endpoint has a basic per-instance rate limit (20 messages/minute per IP).
 

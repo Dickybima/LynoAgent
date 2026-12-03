@@ -1,11 +1,40 @@
 /**
- * Elysium (Kinetiq's Hyperliquid L2, chain id 99901, gas token HYPE) on-chain checks.
- * Uses the public Blockscout explorer API (Etherscan-compatible) and the public RPC.
+ * On-chain checks for EVM chains Lyno knows in depth: Robinhood Chain (primary) and Elysium.
+ * Both run Blockscout explorers with the Etherscan-compatible API, plus a public JSON-RPC.
+ * When a chain's explorer API isn't available, the checks fall back to what the RPC alone can tell.
  */
 
-export const ELYSIUM = {
+export interface ChainCfg {
+  chainId: number;
+  slug: string; // DexScreener chainId
+  name: string;
+  nativeSymbol: string;
+  rpc: string;
+  /** Etherscan-compatible API base; undefined = explorer data not available */
+  explorerApi?: string;
+  /** extra query params every explorer call needs (chain id, API key) */
+  explorerParams?: Record<string, string>;
+  explorerUrl: string;
+}
+
+/** Robinhood Chain: Arbitrum Orbit L2 by Robinhood, chain id 4663, gas token ETH. */
+const BLOCKSCOUT_KEY = process.env.BLOCKSCOUT_API_KEY || "";
+export const ROBINHOOD: ChainCfg = {
+  chainId: 4663,
+  slug: "robinhood",
+  name: "Robinhood Chain",
+  nativeSymbol: "ETH",
+  rpc: process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com",
+  // Blockscout's hosted API needs a (free) key: https://dev.blockscout.com
+  explorerApi: process.env.ROBINHOOD_EXPLORER_API || (BLOCKSCOUT_KEY ? "https://api.blockscout.com/v2/api" : undefined),
+  explorerParams: BLOCKSCOUT_KEY ? { chain_id: "4663", apikey: BLOCKSCOUT_KEY } : {},
+  explorerUrl: "https://robinhoodchain.blockscout.com",
+};
+
+/** Elysium: Kinetiq's Hyperliquid L2, chain id 99901, gas token HYPE. */
+export const ELYSIUM: ChainCfg = {
   chainId: 99901,
-  slug: "elysium", // DexScreener chainId
+  slug: "elysium",
   name: "Elysium",
   nativeSymbol: "HYPE",
   rpc: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz",
@@ -13,12 +42,15 @@ export const ELYSIUM = {
   explorerUrl: "https://elysium.kinetiq.xyz/explorer",
 };
 
+export const CHAINS: Record<string, ChainCfg> = { robinhood: ROBINHOOD, elysium: ELYSIUM };
+
 const UA = { "user-agent": "LynoAgent/1.0 (+https://www.lynoagent.com)", accept: "application/json" };
 const BURN = /^0x0{40}$|^0x0{36}dead$|^0xdead0{36}$/i;
 
-async function explorer<T>(params: Record<string, string>, timeoutMs = 8000): Promise<T | null> {
+async function explorer<T>(params: Record<string, string>, timeoutMs = 8000, chain: ChainCfg = ELYSIUM): Promise<T | null> {
+  if (!chain.explorerApi) return null;
   try {
-    const url = `${ELYSIUM.explorerApi}?${new URLSearchParams(params)}`;
+    const url = `${chain.explorerApi}?${new URLSearchParams({ ...(chain.explorerParams ?? {}), ...params })}`;
     const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return null;
     const data = (await res.json()) as { status?: string; result?: T };
@@ -28,10 +60,10 @@ async function explorer<T>(params: Record<string, string>, timeoutMs = 8000): Pr
   }
 }
 
-async function rpcBatch(calls: { method: string; params: unknown[] }[], timeoutMs = 8000): Promise<(string | null)[]> {
+async function rpcBatch(calls: { method: string; params: unknown[] }[], timeoutMs = 8000, chain: ChainCfg = ELYSIUM): Promise<(string | null)[]> {
   if (!calls.length) return [];
   try {
-    const res = await fetch(ELYSIUM.rpc, {
+    const res = await fetch(chain.rpc, {
       method: "POST",
       headers: { ...UA, "content-type": "application/json" },
       body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: "2.0", id: i, ...c }))),
@@ -89,6 +121,8 @@ export interface ElysiumReport {
   creatorPercent?: number;
   sourceFlags: string[];
   explorerUrl: string;
+  /** false when only RPC data was available (no explorer API for this chain right now) */
+  explorerData: boolean;
 }
 
 /** Extract the implementation address from an EIP-1167 minimal-proxy creation bytecode. */
@@ -110,22 +144,64 @@ function scanSource(src: string): string[] {
   return flags;
 }
 
-export async function lookupElysium(address: string): Promise<ElysiumReport> {
+/** Decode an ABI string (or bytes32) return value. */
+function abiString(hex?: string | null): string | undefined {
+  if (!hex || hex === "0x") return undefined;
+  const h = hex.slice(2);
+  try {
+    if (h.length >= 128) {
+      const len = parseInt(h.slice(64, 128), 16);
+      if (len > 0 && len < 200) return Buffer.from(h.slice(128, 128 + len * 2), "hex").toString("utf8");
+    }
+    return Buffer.from(h.slice(0, 64), "hex").toString("utf8").replace(/\0+$/, "") || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const EIP1967_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
+
+export const lookupElysium = (address: string) => lookupChain(ELYSIUM, address);
+
+export async function lookupChain(chain: ChainCfg, address: string): Promise<ElysiumReport> {
   const report: ElysiumReport = {
     found: false, socials: [], topHolders: [], sourceFlags: [],
-    explorerUrl: `${ELYSIUM.explorerUrl}/token/${address}`,
+    explorerUrl: `${chain.explorerUrl}/token/${address}`,
+    explorerData: !!chain.explorerApi,
   };
+  const ex = <T,>(params: Record<string, string>, ms = 8000) => explorer<T>(params, ms, chain);
 
-  const [infoArr, srcArr, creationArr, holders, ownerRes] = await Promise.all([
-    explorer<TokenInfo[]>({ module: "token", action: "tokeninfo", contractaddress: address }),
-    explorer<SourceInfo[]>({ module: "contract", action: "getsourcecode", address }),
-    explorer<Creation[]>({ module: "contract", action: "getcontractcreation", contractaddresses: address }),
-    explorer<Holder[]>({ module: "token", action: "tokenholderlist", contractaddress: address, page: "1", offset: "1000" }, 10_000),
-    rpcBatch([{ method: "eth_call", params: [{ to: address, data: "0x8da5da5b" }, "latest"] }]), // owner()
+  const [infoArr, srcArr, creationArr, holders, rpc] = await Promise.all([
+    ex<TokenInfo[]>({ module: "token", action: "tokeninfo", contractaddress: address }),
+    ex<SourceInfo[]>({ module: "contract", action: "getsourcecode", address }),
+    ex<Creation[]>({ module: "contract", action: "getcontractcreation", contractaddresses: address }),
+    ex<Holder[]>({ module: "token", action: "tokenholderlist", contractaddress: address, page: "1", offset: "1000" }, 10_000),
+    rpcBatch([
+      { method: "eth_call", params: [{ to: address, data: "0x8da5da5b" }, "latest"] }, // owner()
+      { method: "eth_call", params: [{ to: address, data: "0x06fdde03" }, "latest"] }, // name()
+      { method: "eth_call", params: [{ to: address, data: "0x95d89b41" }, "latest"] }, // symbol()
+      { method: "eth_call", params: [{ to: address, data: "0x313ce567" }, "latest"] }, // decimals()
+      { method: "eth_call", params: [{ to: address, data: "0x18160ddd" }, "latest"] }, // totalSupply()
+      { method: "eth_getCode", params: [address, "latest"] },
+      { method: "eth_getStorageAt", params: [address, EIP1967_IMPL, "latest"] },
+    ], 8000, chain),
   ]);
+  const ownerRes = [rpc[0]];
+  report.explorerData = !!(infoArr || srcArr || creationArr || holders);
 
-  const info = infoArr?.[0];
-  if (!info?.symbol && !info?.tokenName) return report;
+  // Without explorer data, build the basics from the contract itself.
+  let info = infoArr?.[0];
+  if (!info?.symbol && !info?.tokenName) {
+    const sym = abiString(rpc[2]);
+    if (!sym) return report;
+    const dec = rpc[3] && rpc[3] !== "0x" ? Number(BigInt(rpc[3])) : 18;
+    info = { tokenName: abiString(rpc[1]), symbol: sym, divisor: String(dec), totalSupply: rpc[4] && rpc[4] !== "0x" ? BigInt(rpc[4]).toString() : undefined };
+    const code = rpc[5] ?? "";
+    const impl = cloneImplementation(code.replace(/^0x/, "0x3d602d80600a3d3981f3"));
+    if (impl) { report.isClone = true; report.implementation = impl; }
+    const slot = rpc[6];
+    if (slot && /[1-9a-f]/i.test(slot.slice(2))) report.proxy = true;
+  }
   report.found = true;
   report.name = info.tokenName;
   report.symbol = info.symbol;
@@ -160,7 +236,7 @@ export async function lookupElysium(address: string): Promise<ElysiumReport> {
     if (impl) {
       report.isClone = true;
       report.implementation = impl;
-      const implSrc = (await explorer<SourceInfo[]>({ module: "contract", action: "getsourcecode", address: impl }))?.[0];
+      const implSrc = (await ex<SourceInfo[]>({ module: "contract", action: "getsourcecode", address: impl }))?.[0];
       report.implementationVerified = !!implSrc?.SourceCode;
       if (implSrc?.SourceCode) report.sourceFlags.push(...scanSource(implSrc.SourceCode));
     }
@@ -181,14 +257,14 @@ export async function lookupElysium(address: string): Promise<ElysiumReport> {
     report.holderCount = holders.length;
     report.holderCountCapped = holders.length >= 1000;
     const top = holders.slice(0, 20);
-    const codes = await rpcBatch(top.map((h) => ({ method: "eth_getCode", params: [h.TokenHolderAddress, "latest"] })));
+    const codes = await rpcBatch(top.map((h) => ({ method: "eth_getCode", params: [h.TokenHolderAddress, "latest"] })), 8000, chain);
     const contracts = top.filter((_, i) => {
       const c = codes[i];
       return c && c !== "0x" && !c.toLowerCase().startsWith("0xef0100"); // 0xef0100… = EIP-7702 delegated wallet
     });
     const names = await Promise.all(
       contracts.slice(0, 6).map(async (h) => {
-        const s = (await explorer<SourceInfo[]>({ module: "contract", action: "getsourcecode", address: h.TokenHolderAddress }))?.[0];
+        const s = (await ex<SourceInfo[]>({ module: "contract", action: "getsourcecode", address: h.TokenHolderAddress }))?.[0];
         return [h.TokenHolderAddress.toLowerCase(), s?.ContractName || ""] as const;
       }),
     );

@@ -61,8 +61,51 @@
       </div>`;
   }
 
+  const STK = { "in-line": "IN LINE", watch: "WATCH", off: "OFF", "no-market": "NO POOL" };
+  const STK_CLASS = { "in-line": "on-peg", watch: "watch", off: "depeg", "no-market": "unknown" };
+
+  function stockCard(r) {
+    const dev = r.premiumPct ?? 0;
+    const pos = Math.max(0, Math.min(100, 50 + (dev / 2) * 50));
+    const logo = r.logoUrl ? `<img src="${esc(r.logoUrl)}" alt="" width="28" height="28" loading="lazy" onerror="this.remove()">` : "";
+    return `
+      <article class="peg-card stk ${STK_CLASS[r.status]}">
+        <div class="peg-top"><span class="stk-id">${logo}<b>${esc(r.symbol)}</b></span><span class="peg-st ${STK_CLASS[r.status]}">${STK[r.status] || "—"}</span></div>
+        <div class="stk-name">${esc(r.name)}</div>
+        <div class="peg-val">${r.priceUsd !== undefined && r.priceUsd !== null ? `$${r.priceUsd.toFixed(2)}` : "—"}</div>
+        <div class="peg-sub">${r.referenceUsd ? `Share $${r.referenceUsd.toFixed(2)} · ${pct(r.premiumPct)}` : "No reference quote"}${r.tradingHalt ? " · halted" : ""}</div>
+        <div class="peg-gauge" title="On-chain price vs the real share (edges = ±2%)"><span></span>${r.premiumPct === undefined || r.premiumPct === null ? "" : `<i style="left:${pos}%"></i>`}</div>
+        <p class="peg-note">Liquidity ${usd(r.liquidityUsd)} · 24h volume ${usd(r.volume24h)}</p>
+        <div class="fd-actions"><a href="${scan(r.address)}">Scan</a>${r.chartUrl ? `<a href="${esc(r.chartUrl)}" target="_blank" rel="noopener noreferrer">Chart</a>` : ""}<button type="button" data-copy="${esc(r.address)}">Copy CA</button></div>
+      </article>`;
+  }
+
+  function stockCopyRow(c) {
+    return `
+      <div class="reg-row is-copy">
+        <div class="reg-id"><b>$${esc(c.symbol)}</b><span>${esc(c.name)}</span></div>
+        <div class="reg-how"><span class="reg-bad">COPY</span> Not the ${esc(c.copies)} Stock Token — the real one is ${short(c.realAddress)}${c.liquidityUsd ? ` · liquidity ${usd(c.liquidityUsd)}` : ""}</div>
+        <code class="reg-ca" title="${esc(c.address)}">${short(c.address)}</code>
+        <div class="fd-actions"><a href="${scan(c.address)}">Scan</a></div>
+      </div>`;
+  }
+
+  function renderStocks(rh) {
+    if (!rh) {
+      $(".stk-grid").innerHTML = `<p class="muted">Robinhood Chain prices are unavailable right now — try again in a minute.</p>`;
+      $(".stk-copies").innerHTML = "";
+      return;
+    }
+    $(".st-total").textContent = `${rh.total} official`;
+    $(".stk-grid").innerHTML = rh.readings.map(stockCard).join("");
+    $(".stk-copies").innerHTML = rh.copies.length
+      ? rh.copies.map(stockCopyRow).join("")
+      : `<p class="muted">No copies among the most-traded tickers right now.</p>`;
+  }
+
   function render(d) {
-    $(".rwa-meta").textContent = `${d.hypeUsd ? `HYPE $${d.hypeUsd.toFixed(2)} · ` : ""}updated ${new Date(d.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    $(".rwa-meta").textContent = `updated ${new Date(d.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    renderStocks(d.robinhood);
     $(".peg-grid").innerHTML = d.pegs.length ? d.pegs.map((r) => pegCard(r, d.hypeUsd)).join("") : `<p class="muted">Prices are unavailable right now — try again in a minute.</p>`;
     $(".reg-list").innerHTML = d.registry.map(regRow).join("");
     $(".rwa-live").innerHTML = d.liveRwas.length

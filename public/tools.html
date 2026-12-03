@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tools — Lyno Agent</title>
-  <meta name="description" content="Lyno is an MCP server for Elysium. Connect it to Claude, Cursor or any MCP client and your AI can trace deployers, real holders, liquidity and contract powers on its own." />
+  <meta name="description" content="Lyno is an MCP server for Robinhood Chain. Connect it to Claude, Cursor or any MCP client and your AI can tell real Stock Tokens from copies, read liquidity and contract powers, and scan Elysium too." />
   <meta name="theme-color" content="#02060a" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Robinhood Chain." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
           <a href="new.html">New on Elysium</a>
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -86,7 +86,7 @@
     <section id="tools" class="section">
       <h1 class="page-title">MCP Tools</h1>
       <p class="sub">Everything your AI can call through Lyno. Every tool ships with a strict schema and an honest label: <code>readOnly</code> or <code>destructive</code>. <b>Cloud</b> tools answer from the hosted endpoint — <a href="playground.html">try them live</a>. <b>Local</b> tools never leave your machine.</p>
-      <p class="tool-count"><span><b>10</b> cloud tools</span><span><b>+7</b> local-only tools</span><span><b>17</b> in total</span></p>
+      <p class="tool-count"><span><b>11</b> cloud tools</span><span><b>+7</b> local-only tools</span><span><b>18</b> in total</span></p>
       <div class="grid">
         <article class="card">
           <div class="icon">⌂</div>
@@ -103,8 +103,8 @@
         <article class="card">
           <div class="icon">◉</div>
           <h3>Crypto <span class="avail cloud">Cloud + Local</span></h3>
-          <p>Scan a token by contract address, <b>Elysium first</b>: market data, holders (wallets vs pools), deployer and launchpad factory, owner and contract checks, plus EVM and Solana security checks and a risk verdict. <b>Signals</b> reads what is moving on Elysium right now, with rug-risk patterns. <b>RWA &amp; Stables</b> watches stablecoin pegs and catches copycats of real assets. <b>Deployer check</b> shows every token a wallet has launched and how they ended.</p>
-          <ul><li>token_info</li><li>elysium_signals</li><li>elysium_rwa</li><li>deployer_history</li></ul>
+          <p>Scan a token by contract address, <b>Robinhood Chain first</b>: official Stock Tokens checked against Robinhood's registry and priced against the real share, copies flagged. On Elysium: market data, holders (wallets vs pools), deployer and launchpad factory, owner and contract checks, plus EVM and Solana security checks and a risk verdict. <b>Signals</b> reads what is moving on Elysium right now, with rug-risk patterns. <b>RWA &amp; Stables</b> watches stablecoin pegs and catches copycats of real assets. <b>Deployer check</b> shows every token a wallet has launched and how they ended.</p>
+          <ul><li>token_info</li><li>robinhood_stocks</li><li>elysium_signals</li><li>elysium_rwa</li><li>deployer_history</li></ul>
         </article>
         <article class="card">
           <div class="icon">◈</div>

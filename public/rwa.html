@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>RWA &amp; Stables — Lyno</title>
-  <meta name="description" content="Stablecoins and real-world assets on Elysium: a live peg monitor, the verified assets list and copycats caught among new launches." />
+  <meta name="description" content="Real or copy: official Robinhood Stock Tokens on Robinhood Chain priced against the real share, copies flagged, plus Elysium stablecoin pegs." />
   <meta name="theme-color" content="#02060a" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Robinhood Chain." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
           <a href="new.html">New on Elysium</a>
           <a href="rwa.html" aria-current="page">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -85,10 +85,19 @@
   <main>
     <section class="section">
       <h1 class="page-title">RWA &amp; Stables</h1>
-      <p class="sub"><span class="tag-ely">REAL OR COPY</span> Stablecoins and real-world assets are the names scammers copy most. Lyno checks which ones are the real thing on Elysium, whether they are holding their peg, and which new launches are borrowing their names.</p>
+      <p class="sub"><span class="tag-ely">REAL OR COPY</span> Tokenized stocks, stablecoins and real-world assets are the names scammers copy most. Lyno checks which ones are the real thing, whether their price matches what they track, and which tokens are borrowing their names. Robinhood Chain first, Elysium too.</p>
 
       <div class="rwa" data-rwa>
-        <div class="fd-top"><h2 class="h2-small" id="peg">Peg monitor</h2><span class="rwa-meta">Reading prices…</span></div>
+        <div class="fd-top"><h2 class="h2-small" id="stocks">Robinhood Stock Tokens</h2><span class="rwa-meta">Reading prices…</span></div>
+        <p class="muted rwa-lead"><b class="st-total">Official</b> tokenized shares and ETFs live on Robinhood Chain, issued by Robinhood Assets (Jersey) Limited. Each one is checked against Robinhood's own asset registry and its on-chain price against Robinhood's reference quote for the real share.</p>
+        <div class="stk-grid"><p class="muted">Reading Robinhood Chain pools…</p></div>
+
+        <h2 class="h2-small" id="stock-copies">Stock Token copies spotted</h2>
+        <p class="muted rwa-lead">Tokens on Robinhood Chain that use a Stock Token's ticker, or call themselves a Robinhood token, but are not on Robinhood's registry. Robinhood's docs say it plainly: same name, different contract — not a Robinhood Stock Token.</p>
+        <div class="stk-copies"><p class="muted">Searching…</p></div>
+
+        <h2 class="h2-small rwa-chain" id="elysium"><span class="tag-ely">ELYSIUM</span> Stablecoins &amp; core assets</h2>
+        <div class="fd-top"><h2 class="h2-small" id="peg">Peg monitor</h2></div>
         <div class="peg-grid"><p class="muted">Reading Elysium pools…</p></div>
 
         <h2 class="h2-small" id="verified">Verified Elysium assets</h2>
@@ -105,7 +114,7 @@
 
       <h2 class="h2-small" id="red-flags">Before you buy anything called USDC, BUIDL or PAXG</h2>
       <div class="sg-explain">
-        <div><h3>Check the address, not the name</h3><p>Anyone can name a token USDC. On Elysium the real one is deployed by the official bridge. Paste the CA into Lyno: the real asset comes back <b>verified</b>, a copy comes back <b>HIGH</b>.</p></div>
+        <div><h3>Check the address, not the name</h3><p>Anyone can name a token TSLA or USDC. On Robinhood Chain the real Stock Tokens are on Robinhood's registry; on Elysium the real USDC is deployed by the official bridge. Paste the CA into Lyno: the real asset comes back <b>verified</b>, a copy comes back <b>HIGH</b>.</p></div>
         <div><h3>Watch the peg</h3><p>A stablecoin is only as good as its $1. Small wobbles happen; a move of 2% or more is a depeg and Lyno flags it as high risk. Liquid staking tokens like kHYPE should trade at or slightly above HYPE.</p></div>
         <div><h3>Real RWAs have a real issuer</h3><p>Tokenized treasuries and gold come from issuers such as BlackRock, Ondo, Franklin Templeton or Paxos, with whitelists and redemptions. A launchpad token with an RWA name and no issuer is not an RWA.</p></div>
       </div>
