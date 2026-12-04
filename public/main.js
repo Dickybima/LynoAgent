@@ -266,6 +266,13 @@ document.querySelectorAll(".tab").forEach((tab) => {
     if (n >= 1) return `$${n.toFixed(4)}`;
     return `$${Number(n.toPrecision(4))}`;
   };
+  // Tiny prices: $0.0₅2644 instead of $0.000002644 (keeps the stat box on one line)
+  const price = (n) => {
+    if (n === undefined || n === null || n >= 0.001) return usd(n);
+    const zeros = Math.ceil(-Math.log10(n)) - 1;
+    const digits = Math.round(n * 10 ** (zeros + 4)).toString().replace(/0+$/, "") || "0";
+    return `$0.0${String(zeros).split("").map((d) => "₀₁₂₃₄₅₆₇₈₉"[d]).join("")}${digits}`;
+  };
   // Multichain: one tab per chain $LYNO lives on.
   const tabs = $("tkChains");
   function select(t) {
@@ -308,12 +315,12 @@ document.querySelectorAll(".tab").forEach((tab) => {
       if (!t.found) throw new Error("token not found");
       $("tkName").textContent = t.name || "Lyno Agent";
       if (t.imageUrl) { const im = $("tkImg"); im.onerror = () => { im.onerror = null; im.src = "assets/favicon-64.png"; }; im.src = t.imageUrl; }
-      $("tkPrice").textContent = usd(t.priceUsd);
+      $("tkPrice").textContent = price(t.priceUsd);
       const ch = t.priceChange?.h24;
       $("tkChange").textContent = ch === undefined ? "" : `${ch > 0 ? "+" : ""}${ch.toFixed(2)}% 24h`;
       $("tkChange").className = ch > 0 ? "up" : ch < 0 ? "down" : "";
       $("tkMcap").textContent = usd(t.marketCap);
-      $("tkLiq").textContent = usd(t.liquidityUsd);
+      $("tkLiq").textContent = t.bondingCurve ? "Bonding curve" : usd(t.liquidityUsd);
       $("tkVol").textContent = usd(t.volume24h);
       $("tkHolders").textContent = t.holders === undefined ? "—" : `${t.holders.toLocaleString("en-US")}${t.elysium?.holderCountCapped ? "+" : ""}`;
       $("tkTop").textContent = t.top10Percent === undefined ? "—" : `${t.top10Percent.toFixed(1)}%`;
