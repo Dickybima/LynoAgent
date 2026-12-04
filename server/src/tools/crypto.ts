@@ -13,10 +13,11 @@ export function registerCryptoTools(server: McpServer) {
     {
       title: "Token info by CA",
       description:
-        "Look up a crypto token by contract address (CA). Robinhood Chain first (chain 4663): official Robinhood Stock " +
+        "Look up a crypto token by contract address (CA). Solana mints (incl. pump.fun) get mint and freeze authority, LP lock, " +
+        "holders and a RugCheck score. On Robinhood Chain (chain 4663) official Robinhood Stock " +
         "Tokens, WETH and USDG are checked against Robinhood's own asset registry, copies of them are flagged, and Stock " +
         "Tokens are priced against Robinhood's reference quote. Elysium (chain 99901) is also read in depth (holders split " +
-        "into wallets vs pools, deployer and its track record, owner status, verified source), then other EVM chains and Solana. " +
+        "into wallets vs pools, deployer and its track record, owner status, verified source), then other EVM chains. " +
         "Returns price, market cap, liquidity, volume, holders, security checks and a risk verdict. " +
         "Accepts a bare address or any text containing one (up to 3 addresses).",
       inputSchema: {

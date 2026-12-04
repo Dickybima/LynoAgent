@@ -8,19 +8,20 @@ const SITE = {
   token: "LYNO", // token symbol shown in the footer
   // Official $LYNO contracts, one per chain (multichain). Empty "ca" values are hidden.
   // To add the Robinhood Chain token, paste its contract address below — the home card and footer pick it up.
+  // Launching on Solana: paste the mint address below once it is live (empty = token card and footer CA hidden).
   tokens: [
-    { chain: "robinhood", ca: "0x3319c4be5065fa1c24165c5c87d1efb038ab9622" },
-    { chain: "elysium", ca: "0x668bd3bb912cf69e8b6f747676901f3daa43b7ef" },
+    { chain: "solana", ca: "" },
   ],
 };
 
 // Where each chain's tokens can be viewed
 const CHAINS = {
+  solana: { name: "Solana", explorer: "https://solscan.io/token/", dex: "https://dexscreener.com/solana/" },
   robinhood: { name: "Robinhood Chain", explorer: "https://robinhoodchain.blockscout.com/token/", dex: "https://dexscreener.com/robinhood/" },
   elysium: { name: "Elysium", explorer: "https://elysium.kinetiq.xyz/explorer/token/", dex: "https://dexscreener.com/elysium/" },
 };
 const LYNO_TOKENS = (SITE.tokens || [])
-  .filter((t) => CHAINS[t.chain] && /^0x[a-fA-F0-9]{40}$/.test((t.ca || "").trim()))
+  .filter((t) => CHAINS[t.chain] && (/^0x[a-fA-F0-9]{40}$/.test((t.ca || "").trim()) || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test((t.ca || "").trim())))
   .map((t) => ({ ...t, ca: t.ca.trim(), ...CHAINS[t.chain] }));
 
 // Mobile menu

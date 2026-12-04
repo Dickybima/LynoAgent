@@ -3,9 +3,9 @@
 </p>
 
 <h1 align="center">Lyno Agent</h1>
-<p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is a multichain MCP server — Robinhood Chain first, Elysium too: connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
+<p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is a multichain MCP server — Solana, Robinhood Chain and Elysium: connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
 <p align="center"><a href="https://www.lynoagent.com">www.lynoagent.com</a> · <a href="https://x.com/Lyno_Agent">@Lyno_Agent on X</a></p>
-<p align="center">$LYNO on Elysium: <code>0x668bd3bb912cf69e8b6f747676901f3daa43b7ef</code> · Robinhood Chain: <code>0x3319c4be5065fa1c24165c5c87d1efb038ab9622</code></p>
+<p align="center">$LYNO is launching on Solana — the official mint address will be posted on <a href="https://x.com/Lyno_Agent">@Lyno_Agent</a> and the website.</p>
 
 ## Repository layout
 
@@ -45,7 +45,7 @@ Open `/agent` on the site and paste a token **contract address (CA)**: Elysium f
 - security: buy/sell tax, honeypot, verified source, renounced ownership, mint/freeze authority, proxy, LP locked/burned, RugCheck score
 - a risk verdict (low / medium / high) with the red flags behind it, plus website and social links
 
-Data comes from the Robinhood Chain RPC and Robinhood's official Stock Token registry (`api.robinhood.com/rhj`), the Elysium explorer and RPC, DexScreener, GoPlus and RugCheck. Robinhood Chain holder, deployer and source-code checks need Blockscout's hosted API: set `BLOCKSCOUT_API_KEY` (free key at dev.blockscout.com) and they switch on automatically. `ROBINHOOD_RPC_URL`, `ELYSIUM_RPC_URL` and `ELYSIUM_EXPLORER_API` override the default endpoints. $LYNO contracts per chain live in `SITE.tokens` in `public/main.js`. The same lookup is the `token_info` MCP tool, so Claude can scan tokens too. Deep link: `https://www.lynoagent.com/agent?ca=<address>`.
+Data comes from the Robinhood Chain RPC and Robinhood's official Stock Token registry (`api.robinhood.com/rhj`), the Elysium explorer and RPC, DexScreener, GoPlus and RugCheck. Robinhood Chain holder, deployer and source-code checks need Blockscout's hosted API: set `BLOCKSCOUT_API_KEY` (free key at dev.blockscout.com) and they switch on automatically. `ROBINHOOD_RPC_URL`, `ELYSIUM_RPC_URL` and `ELYSIUM_EXPLORER_API` override the default endpoints. The official $LYNO address (per chain) lives in `SITE.tokens` in `public/main.js`. The same lookup is the `token_info` MCP tool, so Claude can scan tokens too. Deep link: `https://www.lynoagent.com/agent?ca=<address>`.
 
 **Optional AI analysis:** set `ANTHROPIC_API_KEY` in the Vercel project's environment variables (Settings → Environment Variables) and redeploy. Lyno then adds a short "Lyno's take" written by Claude (model `claude-opus-5-5`, override with `LYNO_MODEL`) in the user's language, and can answer follow-up questions. Without a key the agent still returns the full data report. The endpoint has a basic per-instance rate limit (20 messages/minute per IP).
 
