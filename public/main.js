@@ -10,7 +10,7 @@ const SITE = {
   // To add the Robinhood Chain token, paste its contract address below — the home card and footer pick it up.
   // Launching on Solana: paste the mint address below once it is live (empty = token card and footer CA hidden).
   tokens: [
-    { chain: "solana", ca: "" },
+    { chain: "solana", ca: "As4Q2dYx7Rqz7YTtkEsgUWdvWyq1ookvBqJriyavpump" },
   ],
 };
 

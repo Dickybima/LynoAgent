@@ -5,7 +5,7 @@
 <h1 align="center">Lyno Agent</h1>
 <p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is a multichain MCP server — Solana, Robinhood Chain and Elysium: connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
 <p align="center"><a href="https://www.lynoagent.com">www.lynoagent.com</a> · <a href="https://x.com/Lyno_Agent">@Lyno_Agent on X</a></p>
-<p align="center">$LYNO is launching on Solana — the official mint address will be posted on <a href="https://x.com/Lyno_Agent">@Lyno_Agent</a> and the website.</p>
+<p align="center">$LYNO on Solana: <code>As4Q2dYx7Rqz7YTtkEsgUWdvWyq1ookvBqJriyavpump</code></p>
 
 ## Repository layout
 
