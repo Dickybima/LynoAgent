@@ -11,7 +11,7 @@ const SITE = {
   // Official $LYNO address — empty for now (token card and footer CA stay hidden). Elysium is the home chain;
   // add { chain: "solana" | "robinhood", ca: "…" } entries for other chains.
   tokens: [
-    { chain: "elysium", ca: "" },
+    { chain: "elysium", ca: "0x4bd3c78a72c01ebc26923c354dd4a12bdc99cccc" },
   ],
 };
 
