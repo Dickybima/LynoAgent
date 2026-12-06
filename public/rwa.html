@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Solana, Robinhood Chain and Elysium." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
           <a href="new.html">New on Elysium</a>
           <a href="rwa.html" aria-current="page">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
+          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -85,19 +85,10 @@
   <main>
     <section class="section">
       <h1 class="page-title">RWA &amp; Stables</h1>
-      <p class="sub"><span class="tag-ely">REAL OR COPY</span> Tokenized stocks, stablecoins and real-world assets are the names scammers copy most. Lyno checks which ones are the real thing, whether their price matches what they track, and which tokens are borrowing their names. Robinhood Chain first, Elysium too.</p>
+      <p class="sub"><span class="tag-ely">REAL OR COPY</span> Tokenized stocks, stablecoins and real-world assets are the names scammers copy most. Lyno checks which ones are the real thing, whether their price matches what they track, and which tokens are borrowing their names. Elysium first, Robinhood Chain too.</p>
 
       <div class="rwa" data-rwa>
-        <div class="fd-top"><h2 class="h2-small" id="stocks">Robinhood Stock Tokens</h2><span class="rwa-meta">Reading prices…</span></div>
-        <p class="muted rwa-lead"><b class="st-total">Official</b> tokenized shares and ETFs live on Robinhood Chain, issued by Robinhood Assets (Jersey) Limited. Each one is checked against Robinhood's own asset registry and its on-chain price against Robinhood's reference quote for the real share.</p>
-        <div class="stk-grid"><p class="muted">Reading Robinhood Chain pools…</p></div>
-
-        <h2 class="h2-small" id="stock-copies">Stock Token copies spotted</h2>
-        <p class="muted rwa-lead">Tokens on Robinhood Chain that use a Stock Token's ticker, or call themselves a Robinhood token, but are not on Robinhood's registry. Robinhood's docs say it plainly: same name, different contract — not a Robinhood Stock Token.</p>
-        <div class="stk-copies"><p class="muted">Searching…</p></div>
-
-        <h2 class="h2-small rwa-chain" id="elysium"><span class="tag-ely">ELYSIUM</span> Stablecoins &amp; core assets</h2>
-        <div class="fd-top"><h2 class="h2-small" id="peg">Peg monitor</h2></div>
+        <div class="fd-top"><h2 class="h2-small" id="peg">Peg monitor</h2><span class="rwa-meta">Reading prices…</span></div>
         <div class="peg-grid"><p class="muted">Reading Elysium pools…</p></div>
 
         <h2 class="h2-small" id="verified">Verified Elysium assets</h2>
@@ -110,6 +101,14 @@
         <h2 class="h2-small" id="copycats">Copycats spotted</h2>
         <p class="muted rwa-lead">Recent launchpad tokens that borrow the name of a stablecoin, an RWA or a major coin, or hide lookalike letters in their name.</p>
         <div class="copy-list"><p class="muted">Sweeping recent launches…</p></div>
+
+        <h2 class="h2-small rwa-chain" id="stocks"><span class="tag-ely">ROBINHOOD CHAIN</span> Stock Tokens</h2>
+        <p class="muted rwa-lead"><b class="st-total">Official</b> tokenized shares and ETFs live on Robinhood Chain, issued by Robinhood Assets (Jersey) Limited. Each one is checked against Robinhood's own asset registry and its on-chain price against Robinhood's reference quote for the real share.</p>
+        <div class="stk-grid"><p class="muted">Reading Robinhood Chain pools…</p></div>
+
+        <h2 class="h2-small" id="stock-copies">Stock Token copies spotted</h2>
+        <p class="muted rwa-lead">Tokens on Robinhood Chain that use a Stock Token's ticker, or call themselves a Robinhood token, but are not on Robinhood's registry. Robinhood's docs say it plainly: same name, different contract — not a Robinhood Stock Token.</p>
+        <div class="stk-copies"><p class="muted">Searching…</p></div>
       </div>
 
       <h2 class="h2-small" id="red-flags">Before you buy anything called USDC, BUIDL or PAXG</h2>

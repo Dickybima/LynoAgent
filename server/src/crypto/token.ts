@@ -177,13 +177,13 @@ export async function lookupToken(address: string): Promise<TokenReport> {
     isEvm ? lookupChain(ROBINHOOD, address).catch(() => null) : Promise.resolve(null),
   ]);
   const allPairs = ds?.pairs ?? [];
-  // Chains Lyno reads in depth, in priority order: Robinhood Chain first, then Elysium.
+  // Chains Lyno reads in depth, in priority order: Elysium first, then Robinhood Chain.
   const dsChains = new Set(allPairs.map((p) => p.chainId));
   const deep: ChainCfg | null =
-    dsChains.has(ROBINHOOD.slug) ? ROBINHOOD
-    : dsChains.has(ELYSIUM.slug) ? ELYSIUM
-    : !dsChains.size && rh?.found ? ROBINHOOD
+    dsChains.has(ELYSIUM.slug) ? ELYSIUM
+    : dsChains.has(ROBINHOOD.slug) ? ROBINHOOD
     : !dsChains.size && ely?.found ? ELYSIUM
+    : !dsChains.size && rh?.found ? ROBINHOOD
     : null;
   const deepReport = deep === ROBINHOOD ? rh : deep === ELYSIUM ? ely : null;
   const onElysium = deep === ELYSIUM;
