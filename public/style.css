@@ -727,3 +727,14 @@ button.btn.ghost:hover { color: var(--cyan); }
 .tk-chains[hidden] { display: none; }
 .tk-chains button { padding: 7px 14px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 600 0.8rem var(--mono); cursor: pointer; }
 .tk-chains button.on { background: rgba(34, 229, 255, 0.14); color: var(--cyan); }
+
+/* $LYNO multichain: chains still to come */
+.tk-chains button.soon { opacity: 0.85; }
+.tk-chains button i { font-style: normal; font-size: 0.62rem; letter-spacing: 0.1em; margin-left: 6px; padding: 2px 5px; border-radius: 4px; color: #1d1500; background: #ffc94d; }
+.verdict.soon { color: #1d1500; background: #ffc94d; }
+.lyno-token.is-soon .tk-actions { display: none; }
+.lyno-token.is-soon .tk-ca code { color: #ffd27a; letter-spacing: 0.08em; }
+.lyno-token.is-soon .tk-ca .sf-copy { display: none; }
+.sf-soon { justify-content: space-between; }
+.sf-soon code { color: #ffd27a !important; letter-spacing: 0.1em; }
+.soon-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffc94d; box-shadow: 0 0 10px #ffc94d; animation: pulse 1.6s infinite; flex: none; }

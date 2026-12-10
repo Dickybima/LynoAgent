@@ -6,12 +6,12 @@ const SITE = {
   x: "Lyno_Agent", // X / Twitter handle without "@"
   email: "",    // contact email, e.g. "hello@lynoagent.com"
   token: "LYNO", // token symbol shown in the footer
-  // Official $LYNO contracts, one per chain (multichain). Empty "ca" values are hidden.
-  // To add the Robinhood Chain token, paste its contract address below — the home card and footer pick it up.
-  // Official $LYNO address — empty for now (token card and footer CA stay hidden). Elysium is the home chain;
-  // add { chain: "solana" | "robinhood", ca: "…" } entries for other chains.
+  // Official $LYNO contracts, one per chain (multichain).
+  // soon: true + empty ca = shown as "Coming soon" on the home card and in the footer.
+  // When the Robinhood Chain token is live, paste its address in ca (and drop soon) — everything else follows.
   tokens: [
     { chain: "elysium", ca: "0x4bd3c78a72c01ebc26923c354dd4a12bdc99cccc" },
+    { chain: "robinhood", ca: "", soon: true },
   ],
 };
 
@@ -24,6 +24,10 @@ const CHAINS = {
 const LYNO_TOKENS = (SITE.tokens || [])
   .filter((t) => CHAINS[t.chain] && (/^0x[a-fA-F0-9]{40}$/.test((t.ca || "").trim()) || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test((t.ca || "").trim())))
   .map((t) => ({ ...t, ca: t.ca.trim(), ...CHAINS[t.chain] }));
+// Chains $LYNO is coming to (no address yet)
+const LYNO_SOON = (SITE.tokens || [])
+  .filter((t) => t.soon && CHAINS[t.chain] && !LYNO_TOKENS.some((x) => x.chain === t.chain))
+  .map((t) => ({ ...t, ca: "", ...CHAINS[t.chain] }));
 
 // Mobile menu
 const toggle = document.querySelector(".menu-toggle");
@@ -155,8 +159,8 @@ document.querySelectorAll(".tab").forEach((tab) => {
   if (email) Object.assign($("sfEmail"), { hidden: false, href: `mailto:${email}`, textContent: email });
 
   const sym = `$${(SITE.token || "LYNO").replace(/^\$/, "")}`;
-  if (LYNO_TOKENS.length) {
-    // One CA box (and its links) per chain.
+  if (LYNO_TOKENS.length || LYNO_SOON.length) {
+    // One CA box (and its links) per chain; chains still to come get a "Coming soon" box.
     const block = $("sfTokenBlock");
     block.hidden = false;
     block.innerHTML = LYNO_TOKENS.map((t) => `
@@ -167,7 +171,9 @@ document.querySelectorAll(".tab").forEach((tab) => {
       </div>
       <a class="sf-contact" href="${t.explorer}${t.ca}" target="_blank" rel="noopener noreferrer">View ${sym} on ${t.name} explorer</a>
       <a class="sf-contact" href="${t.dex}${t.ca}" target="_blank" rel="noopener noreferrer">Chart ${sym} on DexScreener</a>
-      <a class="sf-contact" href="agent.html?ca=${t.ca}">Scan ${sym} with Lyno</a>`).join("");
+      <a class="sf-contact" href="agent.html?ca=${t.ca}">Scan ${sym} with Lyno</a>`).join("") + LYNO_SOON.map((t) => `
+      <div class="sf-label">${sym} · CA · ${t.name.toUpperCase()}</div>
+      <div class="sf-box sf-soon"><code>Coming soon</code><span class="soon-dot"></span></div>`).join("");
   }
 
   f.querySelectorAll(".sf-copy").forEach((btn) => {
@@ -258,6 +264,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
   if (!card) return;
   if (!LYNO_TOKENS.length) { card.hidden = true; return; }
   const $ = (id) => document.getElementById(id);
+  const ALL = [...LYNO_TOKENS, ...LYNO_SOON];
   let tok = LYNO_TOKENS[0], ca = tok.ca;
   const usd = (n) => {
     if (n === undefined || n === null) return "—";
@@ -278,7 +285,19 @@ document.querySelectorAll(".tab").forEach((tab) => {
   const tabs = $("tkChains");
   function select(t) {
     tok = t; ca = t.ca;
-    $("tkCa").textContent = ca;
+    card.classList.toggle("is-soon", !!t.soon);
+    if (t.soon) {
+      $("tkName").textContent = "Lyno Agent";
+      $("tkImg").src = "assets/favicon-64.png";
+      ["tkPrice", "tkMcap", "tkLiq", "tkVol", "tkHolders", "tkTop"].forEach((id) => ($(id).textContent = "—"));
+      $("tkChange").textContent = "";
+      const v = $("tkVerdict"); v.className = "verdict soon"; v.textContent = "COMING SOON";
+      $("tkUpdated").textContent = `$LYNO on ${t.name} is coming soon. The official address will be posted here and on @${SITE.x}.`;
+      $("tkChartPh").textContent = `${t.name} chart: coming soon`;
+    } else {
+      $("tkChartPh").textContent = "Chart loads from DexScreener…";
+    }
+    $("tkCa").textContent = t.soon ? "Coming soon" : ca;
     $("tkChart").href = `${t.dex}${ca}`;
     $("tkExplorer").href = `${t.explorer}${ca}`;
     $("tkScan").href = `agent.html?ca=${ca}`;
@@ -289,12 +308,12 @@ document.querySelectorAll(".tab").forEach((tab) => {
     $("tkChartPh").hidden = false;
     $("tkFrame").removeAttribute("src");
   }
-  if (LYNO_TOKENS.length > 1) {
+  if (ALL.length > 1) {
     tabs.hidden = false;
-    tabs.innerHTML = LYNO_TOKENS.map((t) => `<button type="button" data-chain="${t.chain}">${t.name}</button>`).join("");
+    tabs.innerHTML = ALL.map((t) => `<button type="button" data-chain="${t.chain}"${t.soon ? ' class="soon"' : ""}>${t.name}${t.soon ? " <i>SOON</i>" : ""}</button>`).join("");
     tabs.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-chain]");
-      if (b && b.dataset.chain !== tok.chain) { select(LYNO_TOKENS.find((t) => t.chain === b.dataset.chain)); load(); }
+      if (b && b.dataset.chain !== tok.chain) { select(ALL.find((t) => t.chain === b.dataset.chain)); load(); }
     });
   }
   $("tkCopy").addEventListener("click", async () => {
@@ -306,6 +325,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
   let framed = false;
   select(tok);
   async function load() {
+    if (tok.soon) return;
     const want = ca;
     if (location.protocol === "file:") { $("tkUpdated").textContent = "Live data loads on the deployed site."; return; }
     try {
@@ -328,7 +348,9 @@ document.querySelectorAll(".tab").forEach((tab) => {
       const v = $("tkVerdict");
       v.className = `verdict ${t.verdict}`;
       v.textContent = { low: "LOW RISK", medium: "MEDIUM RISK", high: "HIGH RISK", unknown: "UNRATED" }[t.verdict] || "UNRATED";
-      $("tkUpdated").textContent = `Updated ${new Date().toLocaleTimeString()} · sources: ${t.sources.join(", ")}`;
+      const noPool = t.priceUsd === undefined && !t.bondingCurve;
+      $("tkUpdated").textContent = `Updated ${new Date().toLocaleTimeString()}${noPool ? " · no live DEX pool on DexScreener right now" : ""} · sources: ${t.sources.join(", ")}`;
+      if (noPool && !framed) $("tkChartPh").textContent = "No live pool on DexScreener right now.";
       if (!framed && t.mainPair?.url) {
         framed = true;
         $("tkFrame").addEventListener("load", () => ($("tkChartPh").hidden = true));
