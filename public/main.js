@@ -11,7 +11,7 @@ const SITE = {
   // When the Robinhood Chain token is live, paste its address in ca (and drop soon) — everything else follows.
   tokens: [
     { chain: "elysium", ca: "0x4bd3c78a72c01ebc26923c354dd4a12bdc99cccc" },
-    { chain: "robinhood", ca: "", soon: true },
+    { chain: "robinhood", ca: "0x7994aedc91a5ae3ee426df1767f4c18cdf459981" },
   ],
 };
 
