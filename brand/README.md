@@ -36,6 +36,7 @@
 | `still-building-dex-post.md` | — | "Still building, DEX payment next" post for $LYN0 on Robinhood Chain, plus the DEX-paid follow-up (no emoji) |
 | `community-post.md` | — | "We build $LYN0 for the community" post, short versions and thread (no emoji) |
 | `lyno-community.mp4` | 1920×1080, 21 s, 30 fps | "We are building $LYN0 for the community" video (scenes cm1–cm4 in `tutorial.html`) |
+| `yap-posts.md` + `yap/yap-01…10.png` | 2400×1350 each | 10 yapping posts for X with one image each (rendered from `yap.html?i=0…9`), no emoji |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as

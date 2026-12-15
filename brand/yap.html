@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { width: 1600px; height: 900px; position: relative; font-family: "Space Grotesk", sans-serif; color: #d8f6ff;
+    background: radial-gradient(1000px 700px at 85% 35%, rgba(34,229,255,.11), transparent 60%), radial-gradient(900px 600px at 0% 100%, rgba(25,230,160,.07), transparent 60%), #02060a; }
+  .frame { position: absolute; inset: 28px; border: 1px solid rgba(34,229,255,.18); border-radius: 28px; }
+  .corner { position: absolute; width: 34px; height: 34px; border: 3px solid #22e5ff; filter: drop-shadow(0 0 8px rgba(34,229,255,.7)); }
+  .c1 { left: 28px; top: 28px; border-right: 0; border-bottom: 0; border-top-left-radius: 28px; }
+  .c2 { right: 28px; top: 28px; border-left: 0; border-bottom: 0; border-top-right-radius: 28px; }
+  .c3 { left: 28px; bottom: 28px; border-right: 0; border-top: 0; border-bottom-left-radius: 28px; }
+  .c4 { right: 28px; bottom: 28px; border-left: 0; border-top: 0; border-bottom-right-radius: 28px; }
+  .halo { position: absolute; right: 40px; top: 120px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(34,229,255,.26), rgba(34,229,255,.06) 45%, transparent 68%); }
+  .logo { position: absolute; right: 70px; top: 150px; width: 540px; -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 56%, transparent 70%); mask-image: radial-gradient(circle at 50% 46%, #000 56%, transparent 70%); }
+  .copy { position: absolute; left: 100px; top: 0; bottom: 0; width: 930px; display: flex; flex-direction: column; justify-content: center; }
+  .kicker { display: flex; align-items: center; gap: 14px; font: 700 22px "JetBrains Mono", monospace; letter-spacing: .3em; color: #19e6a0; }
+  .kicker i { width: 12px; height: 12px; border-radius: 50%; background: #19e6a0; box-shadow: 0 0 14px #19e6a0; }
+  h1 { margin-top: 26px; font-size: 92px; line-height: 1.02; letter-spacing: -0.025em; font-weight: 700; }
+  h1 .g { background: linear-gradient(90deg, #19e6a0, #22e5ff 50%, #3d6bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin-top: 28px; font-size: 32px; line-height: 1.4; color: #9fc7d4; max-width: 880px; }
+  .tick { font-family: "JetBrains Mono", monospace; letter-spacing: -0.03em; }
+  .foot { position: absolute; left: 100px; right: 100px; bottom: 66px; display: flex; justify-content: space-between; align-items: center; font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; }
+  .foot .b { color: #d8f6ff; } .foot .b em { font-style: normal; color: #22e5ff; }
+  .foot .s { color: #22e5ff; letter-spacing: .04em; }
+</style></head>
+<body>
+  <div class="dots"></div>
+  <div class="frame"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+  <div class="halo"></div>
+  <img class="logo" src="../public/assets/lyno-logo.webp" alt="">
+  <div class="copy">
+    <div class="kicker"><i></i><span id="k"></span></div>
+    <h1 id="h"></h1>
+    <div class="sub" id="s"></div>
+  </div>
+  <div class="foot"><span class="b">LYNO <em>AGENT</em> · <span class="tick">$LYN0</span> · ROBINHOOD CHAIN</span><span class="s">www.lynoagent.com</span></div>
+<script>
+const T = '<span class="tick">$LYN0</span>';
+const CARDS = [
+  { k: "RULE NUMBER ONE", h: 'Scan first.<br><span class="g">Ape second.</span>', s: "Thirty seconds of checking beats thirty days of regret." },
+  { k: "REAL OR COPY", h: 'Check the address,<br><span class="g">not the name.</span>', s: "Anyone can call a token TSLA or USDC. Only one contract is the real one." },
+  { k: "MCP SERVER", h: 'Give your AI<br><span class="g">eyes on-chain.</span>', s: "Connect Lyno to Claude or Cursor and ask about any token in plain words." },
+  { k: "DEPLOYER CHECK", h: 'Who launched it?<br><span class="g">What else did they?</span>', s: "Some wallets launch hundreds of tokens. Most of them end the same way." },
+  { k: "NO STRINGS", h: 'Free. No wallet.<br><span class="g">No sign-up.</span>', s: "The scanner, Signals and the MCP endpoint are open to everyone." },
+  { k: "SAME RULES", h: 'Every token gets<br><span class="g">the same check.</span>', s: `Ours included. If ${T} has a red flag, you will see it.` },
+  { k: "BUILDING IN PUBLIC", h: 'Quiet chart.<br><span class="g">Loud commits.</span>', s: "The price moves on its own schedule. The shipping does not stop." },
+  { k: "ROBINHOOD CHAIN", h: 'Real Stock Tokens.<br><span class="g">Fake ones too.</span>', s: "Lyno checks every Stock Token against Robinhood's own registry." },
+  { k: "YOUR TURN", h: 'What should Lyno<br><span class="g">check next?</span>', s: "Drop your idea in the replies. The best ones go into the next update." },
+  { k: "GM", h: `GM.<br><span class="g">We keep building.</span>`, s: `${T} on Robinhood Chain. Built for the community.` },
+];
+const i = Math.max(0, Math.min(CARDS.length - 1, Number(new URLSearchParams(location.search).get("i") || 0)));
+document.getElementById("k").textContent = CARDS[i].k;
+document.getElementById("h").innerHTML = CARDS[i].h;
+document.getElementById("s").innerHTML = CARDS[i].s;
+</script>
+</body></html>
