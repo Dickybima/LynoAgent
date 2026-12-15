@@ -45,7 +45,9 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     timed("rh-rpc", "Robinhood Chain RPC", "Robinhood Chain", async () => {
       const r = await getJson(ROBINHOOD.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }) });
       if (!r.result) throw new Error("no block number");
-      return `block ${parseInt(r.result, 16).toLocaleString("en-US")}`;
+      // Which endpoint is in use (never the URL itself: provider URLs carry the API key).
+      const via = process.env.ROBINHOOD_RPC_URL ? (/alchemy/i.test(process.env.ROBINHOOD_RPC_URL) ? "Alchemy" : "private RPC") : "public RPC";
+      return `block ${parseInt(r.result, 16).toLocaleString("en-US")} · ${via}`;
     }),
     timed("rh-assets", "Robinhood asset registry", "Robinhood Chain", async () => {
       const r = await getJson("https://api.robinhood.com/rhj/assets");
