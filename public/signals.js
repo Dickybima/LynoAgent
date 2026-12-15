@@ -88,7 +88,7 @@
   async function load() {
     if (location.protocol === "file:") { meta.textContent = "Live signals load on the deployed site."; return; }
     try {
-      const r = await fetch("/api/signals");
+      const r = await fetch("/api/signals?chain=robinhood");
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d = await r.json();
       list.innerHTML = d.items.length ? d.items.map(card).join("") : `<p class="muted">No active pools right now.</p>`;
@@ -99,7 +99,7 @@
       root.querySelectorAll(".fd-filters button").forEach((b) => (b.querySelector("i").textContent = count(b.dataset.f)));
       applyFilter();
     } catch (err) {
-      meta.textContent = `Couldn't read Elysium activity right now (${err.message}).`;
+      meta.textContent = `Couldn't read Robinhood Chain activity right now (${err.message}).`;
     }
   }
 

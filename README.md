@@ -21,7 +21,7 @@
 |---|---|
 | Workspace | `list_directory`, `read_file`, `write_file`, `search_files` (locked to `LYNO_WORKSPACE`) |
 | Web | `fetch_url` (HTML → text) |
-| Crypto | `token_info` (token details + risk checks by contract address; Robinhood Chain first), `robinhood_stocks` (official Robinhood Stock Tokens vs copies, priced against the real share), `elysium_signals` (what's moving on Elysium now + rug-risk patterns), `elysium_rwa` (stablecoin peg monitor, verified Elysium assets, copycats of real assets), `deployer_history` (every token a wallet launched and how each ended) |
+| Crypto | `token_info` (token details + risk checks by contract address; Robinhood Chain first), `robinhood_stocks` (official Robinhood Stock Tokens vs copies, priced against the real share), `robinhood_signals` / `elysium_signals` (what's moving on Robinhood Chain or Elysium now + rug-risk patterns), `elysium_rwa` (stablecoin peg monitor, verified Elysium assets, copycats of real assets), `deployer_history` (every token a wallet launched and how each ended) |
 | Memory | `remember`, `recall`, `forget` (stored in `~/.lyno-agent/memory.json`) |
 | Utilities | `calculate` (no `eval`), `get_time`, `hash_text`, `generate_uuid`, `lyno_status` |
 
