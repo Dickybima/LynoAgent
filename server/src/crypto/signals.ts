@@ -221,10 +221,21 @@ export function elysiumSignals(limit = 12): Promise<SignalsResult> {
  * Robinhood Chain. Official Robinhood assets (Stock Tokens, WETH, USDG) are left out: they are not the
  * tokens rug patterns are about, and the RWA page already prices them against the real share.
  */
-export async function robinhoodSignals(limit = 12): Promise<SignalsResult> {
-  const [ranked, reg] = await Promise.all([activePoolsRobinhood(), rhAssets()]);
-  return buildSignals(ranked, ROBINHOOD.slug, limit, new Set(reg.byAddress.keys()));
+export async function robinhoodSignals(limit = 12): Promise<SignalsResult & { stale?: boolean; readAt?: string }> {
+  try {
+    const [ranked, reg] = await Promise.all([activePoolsRobinhood(), rhAssets()]);
+    const d = await buildSignals(ranked, ROBINHOOD.slug, limit, new Set(reg.byAddress.keys()));
+    lastRobinhood = { at: new Date().toISOString(), d };
+    return d;
+  } catch (err) {
+    // The public RPC rate-limits now and then: serve the last good read (up to 30 min) instead of an error.
+    if (lastRobinhood && Date.now() - Date.parse(lastRobinhood.at) < 30 * 60_000) {
+      return { ...lastRobinhood.d, items: lastRobinhood.d.items.slice(0, limit), stale: true, readAt: lastRobinhood.at };
+    }
+    throw err;
+  }
 }
+let lastRobinhood: { at: string; d: SignalsResult } | null = null;
 
 async function buildSignals(ranked: { id: string; swaps: number }[], slug: string, limit: number, skip = new Set<string>()): Promise<SignalsResult> {
   const windowSwaps = ranked.reduce((s, p) => s + p.swaps, 0);
