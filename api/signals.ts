@@ -15,6 +15,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   } catch (err) {
     console.error("[lyno] signals failed:", err);
     res.writeHead(502, { ...headers, "cache-control": "no-store" });
-    res.end(JSON.stringify({ error: `Couldn't read ${chain === "elysium" ? "Elysium" : "Robinhood Chain"} market activity right now.` }));
+    res.end(JSON.stringify({ error: `Couldn't read ${chain === "elysium" ? "Elysium" : "Robinhood Chain"} market activity right now.`, detail: (err as Error).message?.slice(0, 160) }));
   }
 }

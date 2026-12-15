@@ -95,14 +95,28 @@ export async function activePoolsRobinhood(blocks = 3000): Promise<{ id: string;
       method: "POST", headers: { ...UA, "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       signal: AbortSignal.timeout(20_000),
-    }).then((x) => x.json() as Promise<{ result?: unknown; error?: { message?: string } }>);
+    }).then(async (x) => {
+      const body = await x.text();
+      try { return JSON.parse(body) as { result?: unknown; error?: { message?: string } }; }
+      catch { throw new Error(`Robinhood Chain RPC: HTTP ${x.status} ${body.slice(0, 80)}`); }
+    });
     if (r.error) throw new Error(`Robinhood Chain RPC: ${r.error.message ?? "error"}`);
     return r.result;
   };
   const latest = parseInt(String(await call("eth_blockNumber", [])), 16);
-  const logs = (await call("eth_getLogs", [{
-    fromBlock: `0x${(latest - blocks).toString(16)}`, toBlock: "latest", topics: [[SWAP_V2, SWAP_V3, SWAP_TOPIC]],
-  }])) as { address: string; topics: string[] }[];
+  // Public endpoints cap log queries; fall back to smaller windows before giving up.
+  let logs: { address: string; topics: string[] }[] = [];
+  let lastErr: unknown;
+  for (const span of [blocks, Math.round(blocks / 2), Math.round(blocks / 6)]) {
+    try {
+      logs = (await call("eth_getLogs", [{
+        fromBlock: `0x${(latest - span).toString(16)}`, toBlock: `0x${latest.toString(16)}`, topics: [[SWAP_V2, SWAP_V3, SWAP_TOPIC]],
+      }])) as { address: string; topics: string[] }[];
+      lastErr = undefined;
+      break;
+    } catch (e) { lastErr = e; }
+  }
+  if (lastErr) throw lastErr;
   const counts = new Map<string, number>();
   for (const log of logs ?? []) {
     const id = (log.topics[0] === SWAP_TOPIC ? log.topics[1] : log.address)?.toLowerCase();
