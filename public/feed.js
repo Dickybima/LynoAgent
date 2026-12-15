@@ -1,4 +1,4 @@
-// "New on Elysium" feed: renders /api/feed into any element with [data-feed].
+// "New on Robinhood Chain" feed: renders /api/feed (Robinhood Chain by default) into any element with [data-feed].
 // data-feed-limit="6" shows only the first N; data-feed-filters adds risk filter chips.
 (() => {
   const roots = [...document.querySelectorAll("[data-feed]")];
