@@ -33,6 +33,7 @@
 | `back-building-post.md` | — | "I am back, still building $LYNO" post, short versions and thread (no emoji) |
 | `buyback-burn-post.md` | — | Buyback & burn post with the on-chain burn list (7 burns, 27.7M LYNO as of 1 Dec 2026), no emoji |
 | `robinhood-launch-post.md` | — | "$LYNO is live on Robinhood Chain" post + thread, multichain (fill in the Robinhood CA), no emoji |
+| `still-building-dex-post.md` | — | "Still building, DEX payment next" post for $LYN0 on Robinhood Chain, plus the DEX-paid follow-up (no emoji) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
