@@ -38,6 +38,7 @@
 | `lyno-community.mp4` | 1920×1080, 21 s, 30 fps | "We are building $LYN0 for the community" video (scenes cm1–cm4 in `tutorial.html`) |
 | `yap-posts.md` + `yap/yap-01…10.png` | 2400×1350 each | 10 yapping posts for X with one image each (rendered from `yap.html?i=0…9`), no emoji |
 | `10k-milestone-post.md` | — | "$LYN0 to $10K market cap: DexScreener paid + big update" post, short versions and milestone-reached follow-up (no emoji) |
+| `lyno-community-10k.mp4` | 1920×1080, 22 s, 30 fps | Community video: $10K market cap milestone, DexScreener paid, big update, staying for the community (scenes km1–km4 in `tutorial.html`) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
