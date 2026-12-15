@@ -3,8 +3,9 @@
 </p>
 
 <h1 align="center">Lyno Agent</h1>
-<p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is a multichain MCP server for Elysium and Robinhood Chain (Solana too): connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
+<p align="center"><b>Give your AI eyes on-chain.</b><br/>Lyno is an MCP server for Robinhood Chain (Elysium and Solana too): connect it to Claude, Cursor or any MCP client and your AI reads the chain on its own.</p>
 <p align="center"><a href="https://www.lynoagent.com">www.lynoagent.com</a> · <a href="https://x.com/Lyno_Agent">@Lyno_Agent on X</a></p>
+<p align="center">$LYNO is launching on Robinhood Chain — coming soon.</p>
 
 ## Repository layout
 
@@ -26,7 +27,7 @@
 
 Resources: `lyno://about`, `lyno://memory` · Prompts: `lyno-operator`, `lyno-code-review`
 
-## Token scanner agent (Elysium first)
+## Token scanner agent (Robinhood Chain first, Elysium too)
 
 Lyno is built for **Elysium**, Kinetiq's Hyperliquid L2 (chain id `99901`, gas token HYPE, RPC `https://rpc.elysium.kinetiq.xyz`, explorer `https://elysium.kinetiq.xyz/explorer`). Every `0x…` address is checked on Elysium first; other chains are only used when the token is not on Elysium.
 

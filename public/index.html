@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Lyno — the MCP server for Elysium &amp; Robinhood Chain</title>
-  <meta name="description" content="Lyno is a multichain MCP server for Elysium and Robinhood Chain. Connect it to Claude, Cursor or any MCP client and your AI can trace deployers, real holders, liquidity and contract powers, and tell real Stock Tokens from copies — Solana too." />
+  <title>Lyno — the MCP server for Robinhood Chain</title>
+  <meta name="description" content="Lyno is an MCP server for Robinhood Chain. Connect it to Claude, Cursor or any MCP client and your AI can tell real Stock Tokens from copies, check prices against the real share, and read liquidity and contract powers on its own — Elysium and Solana too." />
   <meta name="theme-color" content="#02060a" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Elysium and Robinhood Chain." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Robinhood Chain." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,7 @@
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
           <a href="signals.html">Signals</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -86,12 +86,12 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <p class="kicker"><span class="dot"></span> MCP SERVER · ELYSIUM · ROBINHOOD CHAIN · <span id="liveBadge">ONLINE</span></p>
+        <p class="kicker"><span class="dot"></span> MCP SERVER · ROBINHOOD CHAIN · <span id="liveBadge">ONLINE</span></p>
         <h1>Give your AI<br /><span class="grad">eyes on-chain.</span></h1>
         <p class="lead">
-          <strong>Lyno is a multichain MCP server for Elysium and Robinhood Chain.</strong> Connect it once and Claude — or any
-          MCP client — reads the chain on its own: on Elysium it traces the deployer and separates real holders from liquidity
-          pools; on Robinhood Chain it tells real Stock Tokens from copies. Solana too.
+          <strong>Lyno is an MCP server for Robinhood Chain.</strong> Connect it once and Claude — or any MCP client —
+          reads the chain on its own: it tells real Robinhood Stock Tokens from copies, checks prices against the real
+          share, and reads what a contract can still do, right inside the conversation. Elysium and Solana too.
         </p>
         <div class="cta">
           <a class="btn primary" href="playground.html#connect">Connect to Claude</a>
@@ -105,7 +105,7 @@
           </div>
         </div>
         <pre class="term"><span class="p">$</span> claude mcp add --transport http lyno-agent https://www.lynoagent.com/mcp
-<span class="m"># then just ask:</span> "is 0xfF27…9929 safe on Elysium?"<span class="cursor">▌</span></pre>
+<span class="m"># then just ask:</span> "is 0x72EA…9D37 the real NVDA?"<span class="cursor">▌</span></pre>
       </div>
       <div class="hero-art">
         <div class="halo"></div>
@@ -115,7 +115,7 @@
     </section>
     <section class="section mcp-explainer" id="mcp">
       <h2><span class="tag">MCP</span> One plug. Your AI sees the chain.</h2>
-      <p class="sub">MCP — the Model Context Protocol — is the open standard that lets AI apps call outside tools. Lyno speaks it, so any MCP client can use Lyno's Elysium scanner as if it were built in.</p>
+      <p class="sub">MCP — the Model Context Protocol — is the open standard that lets AI apps call outside tools. Lyno speaks it, so any MCP client can use Lyno's Robinhood Chain scanner as if it were built in.</p>
       <div class="mcp-grid">
         <ol class="mcp-steps">
           <li>
@@ -128,17 +128,17 @@
           </li>
           <li>
             <span class="step-n">03</span>
-            <div><h3>Lyno reads the chain</h3><p>Your AI calls <code>token_info</code>. Lyno pulls the Elysium data and hands back the facts in seconds — your AI explains them.</p></div>
+            <div><h3>Lyno reads the chain</h3><p>Your AI calls <code>token_info</code>. Lyno pulls the on-chain data and hands back the facts in seconds — your AI explains them.</p></div>
           </li>
         </ol>
         <figure class="mcp-demo" aria-label="Example conversation">
           <figcaption>EXAMPLE CONVERSATION</figcaption>
-          <div class="demo-msg you">Is <code>0xfF27…9929</code> safe to ape on Elysium?</div>
+          <div class="demo-msg you">Is <code>0x72EA…9D37</code> the real NVDA token on Robinhood Chain?</div>
           <div class="demo-tool">
-            <div><span class="t-dim">⚙ lyno-agent ·</span> token_info({ address: "0xfF27…9929" })</div>
-            <div class="t-dim">↳ Elysium Rings · uniswap v4 · 202 holders · top-10 wallets 22.6% · owner: none · verdict MEDIUM</div>
+            <div><span class="t-dim">⚙ lyno-agent ·</span> token_info({ address: "0x72EA…9D37" })</div>
+            <div class="t-dim">↳ "NVIDIA Robinhood Coin" · not on Robinhood's asset registry · real NVDA is 0xd060…9EEC · verdict HIGH</div>
           </div>
-          <div class="demo-msg ai">No single wallet dominates and there's no owner left to pull strings — good signs. But the pool is under a day old and liquidity is thin, so expect big swings. Lyno can't simulate taxes on Elysium yet: test with a small sell first.</div>
+          <div class="demo-msg ai">No. It uses the NVDA ticker, but it isn't the official Robinhood Stock Token — that one lives at <code>0xd060…9EEC</code> and tracks the real share price. This is a separate contract with its own pool. Treat it as a copy.</div>
         </figure>
       </div>
     </section>
@@ -201,7 +201,7 @@
         <a class="card link-card" href="rwa.html">
           <div class="icon">$</div>
           <h3>RWA &amp; Stables</h3>
-          <p>Is that USDC real, and is it holding $1? Live peg monitor, verified Elysium assets and copycats caught in recent launches — plus Robinhood Stock Tokens.</p>
+          <p>Is that TSLA token real? Official Robinhood Stock Tokens vs copies, priced against the real share — plus Elysium stablecoin pegs.</p>
           <span class="more">Open →</span>
         </a>
         <a class="card link-card" href="deployer.html">
@@ -245,7 +245,7 @@
           <img src="assets/favicon-64.png" alt="" width="34" height="34" />
           <span>LYNO AGENT</span>
         </a>
-        <p class="sf-tag">The multichain MCP server: Elysium &amp; Robinhood Chain.</p>
+        <p class="sf-tag">The MCP server for Robinhood Chain.</p>
         <a class="x-link" href="https://x.com/Lyno_Agent" target="_blank" rel="noopener noreferrer" aria-label="Lyno Agent on X" title="@Lyno_Agent on X" data-x-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
         <a class="sf-contact" id="sfEmail" href="#" hidden></a>
 
@@ -274,7 +274,7 @@
           <a href="new.html">New on Elysium</a>
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">Try an Elysium CA</a>
+          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
           <a href="status.html">Network status</a>
         </div>
         <div>

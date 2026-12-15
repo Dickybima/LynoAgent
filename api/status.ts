@@ -78,7 +78,7 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     }),
   ]);
 
-  const critical = ["mcp", "rpc", "explorer", "dexscreener"];
+  const critical = ["mcp", "rh-rpc", "rh-assets", "dexscreener"];
   const down = checks.filter((c) => !c.ok);
   const overall = down.length === 0 ? "operational" : down.some((c) => critical.includes(c.id)) ? "degraded" : "partial";
   res.writeHead(200, {

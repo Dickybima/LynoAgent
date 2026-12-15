@@ -10,8 +10,8 @@ const SITE = {
   // soon: true + empty ca = shown as "Coming soon" on the home card and in the footer.
   // When the Robinhood Chain token is live, paste its address in ca (and drop soon) — everything else follows.
   tokens: [
+    { chain: "robinhood", ca: "", soon: true },
     { chain: "elysium", ca: "" },
-    { chain: "robinhood", ca: "" },
   ],
 };
 
@@ -262,10 +262,10 @@ document.querySelectorAll(".tab").forEach((tab) => {
 (() => {
   const card = document.getElementById("token");
   if (!card) return;
-  if (!LYNO_TOKENS.length) { card.hidden = true; return; }
+  if (!LYNO_TOKENS.length && !LYNO_SOON.length) { card.hidden = true; return; }
   const $ = (id) => document.getElementById(id);
   const ALL = [...LYNO_TOKENS, ...LYNO_SOON];
-  let tok = LYNO_TOKENS[0], ca = tok.ca;
+  let tok = LYNO_TOKENS[0] || LYNO_SOON[0], ca = tok.ca;
   const usd = (n) => {
     if (n === undefined || n === null) return "—";
     if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
