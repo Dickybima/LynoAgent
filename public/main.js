@@ -5,12 +5,12 @@ const SITE = {
   domain: "https://www.lynoagent.com", // canonical site URL — shown in endpoint boxes even when opened via *.vercel.app
   x: "Lyno_Agent", // X / Twitter handle without "@"
   email: "",    // contact email, e.g. "hello@lynoagent.com"
-  token: "LYNO", // token symbol shown on the token card and in the footer (match the on-chain ticker exactly)
+  token: "LYN0", // official ticker as written on-chain (with a zero) — shown on the token card and in the footer
   // Official $LYNO contracts, one per chain (multichain).
   // soon: true + empty ca = shown as "Coming soon" on the home card and in the footer.
   // When the Robinhood Chain token is live, paste its address in ca (and drop soon) — everything else follows.
   tokens: [
-    { chain: "base", ca: "", soon: true },
+    { chain: "base", ca: "0x302B33fD729A16f035628FfD5B993500B3d2cCcc" },
     { chain: "robinhood", ca: "" },
     { chain: "elysium", ca: "" },
   ],

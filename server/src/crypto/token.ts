@@ -260,7 +260,7 @@ export async function lookupToken(address: string): Promise<TokenReport> {
       report.found = true;
       report.name ??= g.metadata?.name;
       report.symbol ??= g.metadata?.symbol;
-      report.holders = num(g.holder_count);
+      report.holders = num(g.holder_count) || undefined; // 0 = not indexed yet (brand-new token), not "no holders"
       report.security.mintable = g.mintable?.status === "1";
       report.security.freezable = g.freezable?.status === "1";
       report.security.metadataMutable = g.metadata_mutable?.status === "1";
@@ -311,7 +311,7 @@ export async function lookupToken(address: string): Promise<TokenReport> {
       s.pausable = flag(g.transfer_pausable);
       s.ownerRenounced = g.owner_address !== undefined ? g.owner_address === "" || ZERO.test(g.owner_address) : undefined;
       if (g.is_in_cex?.listed === "1") s.cexListed = g.is_in_cex.cex_list;
-      report.holders = num(g.holder_count);
+      report.holders = num(g.holder_count) || undefined; // 0 = not indexed yet (brand-new token), not "no holders"
       if (g.holders?.length) report.top10Percent = g.holders.slice(0, 10).reduce((t, h) => t + (num(h.percent) ?? 0), 0) * 100;
       // LP counts as locked when it sits in a locker, a burn address, or the token contract itself.
       const lockedLp = (g.lp_holders ?? []).filter(
