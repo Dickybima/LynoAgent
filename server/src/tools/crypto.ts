@@ -13,7 +13,8 @@ export function registerCryptoTools(server: McpServer) {
     {
       title: "Token info by CA",
       description:
-        "Look up a crypto token by contract address (CA). Robinhood Chain first (chain 4663): official Stock Tokens, WETH and " +
+        "Look up a crypto token by contract address (CA). Base and other EVM chains get honeypot and buy/sell tax checks, owner " +
+        "powers, LP locks and holder concentration (GoPlus). On Robinhood Chain (chain 4663): official Stock Tokens, WETH and " +
         "USDG checked against Robinhood's own registry, copies flagged, Stock Token prices compared with the real share. Elysium " +
         "(chain 99901) is read in depth too: holders split into wallets vs liquidity pools, deployer and its track record, " +
         "owner status, verified source. Also Solana (incl. pump.fun) and other EVM chains. " +

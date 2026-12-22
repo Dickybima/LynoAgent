@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Agent — Lyno Agent</title>
-  <meta name="description" content="Lyno is an MCP server for Robinhood Chain. Connect it to Claude, Cursor or any MCP client and your AI can tell real Stock Tokens from copies, check prices against the real share, and read liquidity and contract powers on its own — Elysium and Solana too." />
+  <meta name="description" content="Lyno is a multichain MCP server, Base first. Connect it to Claude, Cursor or any MCP client and your AI can check honeypots, taxes, owner powers, LP locks and holders on its own — plus Robinhood Chain, Elysium and Solana." />
   <meta name="theme-color" content="#02060a" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@Lyno_Agent" />
   <meta property="og:title" content="Lyno Agent" />
-  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Robinhood Chain." />
+  <meta property="og:description" content="Give your AI eyes on-chain — the MCP server for Base." />
   <meta property="og:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <meta name="twitter:image" content="https://www.lynoagent.com/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
           <a href="new.html">New on Robinhood</a>
           <a href="rwa.html">RWA &amp; Stables</a>
           <a href="deployer.html">Deployer check</a>
-          <a href="agent.html?ca=0x322F0929c4625eD5bAd873c95208D54E1c003b2d">Try a Robinhood CA</a>
+          <a href="agent.html?ca=0x532f27101965dd16442e59d40670faf5ebb142e4">Try a Base CA</a>
           <a href="status.html">Network status</a>
         </div>
       </div>
@@ -85,19 +85,19 @@
   <main>
     <section class="section chat-section">
       <h1 class="page-title">Scan the chain.</h1>
-      <p class="sub"><span class="tag-ely">ROBINHOOD CHAIN FIRST</span> This is the same scanner your AI calls over MCP — try it here, no setup. Drop a contract address: Lyno checks it against Robinhood's official asset list, compares Stock Token prices with the real share, reads what the contract can still do, and hands you a verdict. Elysium tokens get the full deployer and holder breakdown; Solana works too.</p>
+      <p class="sub"><span class="tag-ely">BASE FIRST</span> This is the same scanner your AI calls over MCP — try it here, no setup. Drop a contract address: on Base Lyno checks for a honeypot, buy and sell taxes, what the owner can still do, LP locks and holder concentration, then hands you a verdict. Robinhood Chain, Elysium and Solana work too.</p>
 
       <div class="chat" id="chat">
         <div class="chat-log" id="chatLog" aria-live="polite">
           <div class="msg bot">
             <img class="avatar" src="assets/favicon-64.png" alt="" width="32" height="32" />
             <div class="bubble">
-              <p>I'm <b>Lyno</b>. Give me a <b>Robinhood Chain</b> contract address and I'll tell you what's really behind it. Elysium, Solana, Ethereum, BNB Chain and Base too.</p>
+              <p>I'm <b>Lyno</b>. Give me a <b>Base</b> contract address and I'll tell you what's really behind it. Robinhood Chain, Elysium, Solana, Ethereum and BNB Chain too.</p>
               <div class="chips">
-                <button type="button" class="chip ely" data-ca="0x322F0929c4625eD5bAd873c95208D54E1c003b2d">TSLA (Robinhood)</button>
-                <button type="button" class="chip ely" data-ca="0x72EAd0C700F07B645a8f91badd82be5C545b9D37">A fake NVDA (Robinhood)</button>
+                <button type="button" class="chip ely" data-ca="0x532f27101965dd16442e59d40670faf5ebb142e4">BRETT (Base)</button>
+                <button type="button" class="chip ely" data-ca="0x4ed4e862860bed51a9570b96d89af5e1b0efefed">DEGEN (Base)</button>
+                <button type="button" class="chip" data-ca="0x72EAd0C700F07B645a8f91badd82be5C545b9D37">A fake NVDA (Robinhood)</button>
                 <button type="button" class="chip" data-ca="0xfF273B5eE754c4c017065DE3889Fa3eE06D69929">eRings (Elysium)</button>
-                <button type="button" class="chip" data-ca="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">WIF (Solana)</button>
               </div>
             </div>
           </div>

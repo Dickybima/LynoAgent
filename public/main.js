@@ -10,6 +10,7 @@ const SITE = {
   // soon: true + empty ca = shown as "Coming soon" on the home card and in the footer.
   // When the Robinhood Chain token is live, paste its address in ca (and drop soon) — everything else follows.
   tokens: [
+    { chain: "base", ca: "", soon: true },
     { chain: "robinhood", ca: "" },
     { chain: "elysium", ca: "" },
   ],
@@ -17,6 +18,7 @@ const SITE = {
 
 // Where each chain's tokens can be viewed
 const CHAINS = {
+  base: { name: "Base", explorer: "https://basescan.org/token/", dex: "https://dexscreener.com/base/" },
   solana: { name: "Solana", explorer: "https://solscan.io/token/", dex: "https://dexscreener.com/solana/" },
   robinhood: { name: "Robinhood Chain", explorer: "https://robinhoodchain.blockscout.com/token/", dex: "https://dexscreener.com/robinhood/" },
   elysium: { name: "Elysium", explorer: "https://elysium.kinetiq.xyz/explorer/token/", dex: "https://dexscreener.com/elysium/" },
