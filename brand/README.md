@@ -44,6 +44,7 @@
 | `lyn0-burn-post.md` | — | $LYN0 buyback & burn post with the on-chain burned amount (8.43M, 0.84%), short versions and a new-burn template (no emoji) |
 | `lyno-signals-robinhood.mp4` + `signals-robinhood-post.md` | 1920×1080, 35 s | Signals on Robinhood Chain: video (via `record-signals-rh.cjs` + scenes rs1/rs2) and post + thread (no emoji) |
 | `lyno-new-robinhood.mp4` + `new-robinhood-post.md` | 1920×1080, 30 s | New on Robinhood Chain: video (via `record-feed-rh.cjs` + scenes nr1/nr2) and post + thread (no emoji) |
+| `lyno-base-update.png` + `base-update-post.md` | 2400×1350 | Website update "Lyno is now Base first" image (from `base-update.html`) and post + thread with the $LYN0 Base CA (no emoji) |
 | `launch-post.md` | — | Launch post + thread copy (English and Indonesian) |
 
 The PNGs are rendered from `profile.html` and `header.html`. To regenerate, put the source logo next to them as
